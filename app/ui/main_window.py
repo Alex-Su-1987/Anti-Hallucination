@@ -14,7 +14,7 @@ from PySide6.QtCore import (
     QPropertyAnimation,
     QEasingCurve,
 )
-from PySide6.QtGui import QDesktopServices, QColor, QPixmap
+from PySide6.QtGui import QDesktopServices, QColor, QPixmap, QIcon
 from PySide6.QtWidgets import (
     QApplication,
     QWidget,
@@ -42,6 +42,7 @@ from PySide6.QtWidgets import (
     QLayoutItem,
     QScrollArea,
     QSizePolicy,
+    QListView,
 )
 
 from app.services.project_service import ProjectService, Project
@@ -504,8 +505,9 @@ class FlowLayout(QLayout):
 
 
 class HoverCardFrame(QFrame):
-    def __init__(self, parent: QWidget | None = None) -> None:
+    def __init__(self, parent: QWidget | None = None, on_click=None) -> None:
         super().__init__(parent)
+        self._on_click = on_click
         self._shadow = QGraphicsDropShadowEffect(self)
         self._shadow.setBlurRadius(16)
         self._shadow.setOffset(QPointF(0, 8))
@@ -536,6 +538,11 @@ class HoverCardFrame(QFrame):
         self._animate_shadow(16, 8)
         super().leaveEvent(event)
 
+    def mousePressEvent(self, event) -> None:
+        if self._on_click is not None:
+            self._on_click()
+        super().mousePressEvent(event)
+
 
 class ProjectCard(QWidget):
     def __init__(self, project: Project, versions_count: int, on_open) -> None:
@@ -543,7 +550,7 @@ class ProjectCard(QWidget):
         self._project = project
         self._on_open = on_open
 
-        outer = HoverCardFrame()
+        outer = HoverCardFrame(on_click=self._handle_open)
         outer.setObjectName("ProjectCard")
         outer.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
         outer.setMinimumSize(320, 240)
@@ -846,7 +853,6 @@ class MainWindow(QMainWindow):
     def __init__(self) -> None:
         super().__init__()
         self.setWindowTitle("Anti-Hallucination - 本地 AI 版本管理器")
-        self.resize(1200, 700)
 
         self._current_project: Optional[Project] = None
         self._current_version: Optional[Version] = None
@@ -855,8 +861,22 @@ class MainWindow(QMainWindow):
         self._theme: str = self._load_theme()
 
         self._build_ui()
+        self._fit_to_screen()
         self._apply_styles()
         self._load_projects()
+
+    def _fit_to_screen(self) -> None:
+        app = QApplication.instance()
+        if app is None:
+            return
+        screen = app.primaryScreen()
+        if screen is None:
+            self.resize(1200, 700)
+            return
+        geo = screen.availableGeometry()
+        width = min(1200, int(geo.width() * 0.95))
+        height = min(700, int(geo.height() * 0.9))
+        self.resize(max(980, width), max(620, height))
 
     def _apply_styles(self) -> None:
         app = QApplication.instance()
@@ -1003,9 +1023,15 @@ class MainWindow(QMainWindow):
         top.addWidget(self.btn_compare_versions)
         layout.addLayout(top)
 
-        body = QHBoxLayout()
+        body_scroll = QScrollArea()
+        body_scroll.setWidgetResizable(True)
+        body_scroll.setFrameShape(QFrame.NoFrame)
+        layout.addWidget(body_scroll, 1)
+
+        body_container = QWidget()
+        body = QHBoxLayout(body_container)
         body.setSpacing(14)
-        layout.addLayout(body, 1)
+        body_scroll.setWidget(body_container)
 
         left = QFrame()
         left.setObjectName("InnerCard")
@@ -1024,6 +1050,8 @@ class MainWindow(QMainWindow):
         self.version_tree.itemSelectionChanged.connect(self._on_version_selected)
         self.version_tree.setContextMenuPolicy(Qt.CustomContextMenu)
         self.version_tree.customContextMenuRequested.connect(self._on_version_context_menu)
+        self.version_tree.setMinimumHeight(0)
+        self.version_tree.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         left_layout.addLayout(left_head)
         left_layout.addWidget(self.version_tree, 1)
 
@@ -1053,7 +1081,8 @@ class MainWindow(QMainWindow):
         self.version_path_label.setObjectName("MutedText")
         self.version_notes_edit = QPlainTextEdit()
         self.version_notes_edit.setPlaceholderText("备注（可选）")
-        self.version_notes_edit.setMinimumHeight(120)
+        self.version_notes_edit.setMinimumHeight(0)
+        self.version_notes_edit.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
 
         v_layout.addWidget(self.version_title_label)
         v_layout.addWidget(self.version_time_label)
@@ -1070,7 +1099,8 @@ class MainWindow(QMainWindow):
         m_layout.addWidget(QLabel("改动说明"))
         self.change_edit = QPlainTextEdit()
         self.change_edit.setPlaceholderText("这次版本主要改了什么？（可选）")
-        self.change_edit.setMinimumHeight(90)
+        self.change_edit.setMinimumHeight(0)
+        self.change_edit.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         m_layout.addWidget(self.change_edit)
 
         row1 = QHBoxLayout()
@@ -1104,15 +1134,19 @@ class MainWindow(QMainWindow):
         s_head.addWidget(self.btn_add_screenshot)
         s_layout.addLayout(s_head)
 
-        self.screenshot_scroll = QScrollArea()
-        self.screenshot_scroll.setWidgetResizable(True)
-        self.screenshot_scroll.setFrameShape(QFrame.NoFrame)
-        self.screenshot_scroll.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        container = QWidget()
-        self.screenshot_flow = FlowLayout(container, spacing=12)
-        container.setLayout(self.screenshot_flow)
-        self.screenshot_scroll.setWidget(container)
-        s_layout.addWidget(self.screenshot_scroll, 1)
+        self.screenshot_list = QListWidget()
+        self.screenshot_list.setViewMode(QListView.IconMode)
+        self.screenshot_list.setFlow(QListView.LeftToRight)
+        self.screenshot_list.setWrapping(False)
+        self.screenshot_list.setResizeMode(QListView.Adjust)
+        self.screenshot_list.setMovement(QListView.Static)
+        self.screenshot_list.setIconSize(QSize(180, 112))
+        self.screenshot_list.setSpacing(12)
+        self.screenshot_list.setHorizontalScrollBarPolicy(Qt.ScrollBarAsNeeded)
+        self.screenshot_list.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.screenshot_list.setFixedHeight(156)
+        self.screenshot_list.itemDoubleClicked.connect(self._on_screenshot_item_activated)
+        s_layout.addWidget(self.screenshot_list, 1)
 
         right.addWidget(screenshots_frame, 1)
 
@@ -1127,6 +1161,8 @@ class MainWindow(QMainWindow):
         t_layout.setSpacing(10)
         t_layout.addWidget(QLabel("分支时间线"))
         self.timeline_list = QListWidget()
+        self.timeline_list.setMinimumHeight(0)
+        self.timeline_list.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         t_layout.addWidget(self.timeline_list, 1)
         bottom_row.addWidget(timeline_frame, 1)
 
@@ -1159,6 +1195,8 @@ class MainWindow(QMainWindow):
 
         self.resource_list = QListWidget()
         self.resource_list.itemDoubleClicked.connect(self._on_resource_activated)
+        self.resource_list.setMinimumHeight(0)
+        self.resource_list.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         r_layout.addWidget(self.resource_list, 1)
         bottom_row.addWidget(resources_frame, 1)
 
@@ -1250,6 +1288,34 @@ class MainWindow(QMainWindow):
                 item.setData(Qt.UserRole, res)
                 self.resource_list.addItem(item)
 
+    def _clear_flow_widgets(self, flow: FlowLayout) -> None:
+        while flow.count():
+            item = flow.takeAt(0)
+            if item is None:
+                break
+            w = item.widget()
+            if w is not None:
+                w.setParent(None)
+
+    def _load_screenshots_for_current_version(self) -> None:
+        if not hasattr(self, "screenshot_list"):
+            return
+        self.screenshot_list.clear()
+        if not self._current_project or not self._current_version:
+            return
+        screenshots = ResourceService.list_screenshots(self._current_version.id)
+        for res in screenshots:
+            local_path = QUrl(res.uri).toLocalFile()
+            pixmap = QPixmap(local_path)
+            icon = QIcon(pixmap) if not pixmap.isNull() else QIcon()
+            item = QListWidgetItem(icon, res.display_name)
+            item.setData(Qt.UserRole, res)
+            self.screenshot_list.addItem(item)
+
+    def _on_screenshot_item_activated(self, item) -> None:
+        res: Resource = item.data(Qt.UserRole)
+        QDesktopServices.openUrl(QUrl(res.uri))
+
     # 事件处理
     def _apply_project_filter(self, _: str) -> None:
         self._load_projects()
@@ -1303,12 +1369,35 @@ class MainWindow(QMainWindow):
         if not items:
             self._current_version = None
             self.resource_list.clear()
+            if hasattr(self, "screenshot_flow"):
+                self._clear_flow_widgets(self.screenshot_flow)
+            self._refresh_version_details_panel()
             return
         # 使用最后选中的项作为“当前版本”
         ver: Version = items[-1].data(0, Qt.UserRole)
         self._current_version = ver
         self._refresh_version_details_panel()
+        self._load_screenshots_for_current_version()
         self._load_resources_for_current_version()
+
+    def _on_add_screenshot_clicked(self) -> None:
+        if not self._current_project or not self._current_version:
+            QMessageBox.information(self, "提示", "请先选择项目和版本。")
+            return
+        file_path, _ = QFileDialog.getOpenFileName(
+            self,
+            "选择截图",
+            "",
+            "图片 (*.png *.jpg *.jpeg *.bmp *.gif *.webp);;所有文件 (*.*)",
+        )
+        if not file_path:
+            return
+        ResourceService.add_screenshot_resource(
+            project_id=self._current_project.id,
+            version_id=self._current_version.id,
+            source_path=Path(file_path),
+        )
+        self._load_screenshots_for_current_version()
 
     def _on_add_file_resource_clicked(self) -> None:
         if not self._current_project or not self._current_version:
@@ -1343,7 +1432,7 @@ class MainWindow(QMainWindow):
 
     def _on_resource_activated(self, item) -> None:
         res: Resource = item.data(Qt.UserRole)
-        if res.kind == "file":
+        if res.kind in ("file", "screenshot"):
             QDesktopServices.openUrl(QUrl(res.uri))
         elif res.kind == "url":
             QDesktopServices.openUrl(QUrl(res.uri))
@@ -1450,6 +1539,8 @@ class MainWindow(QMainWindow):
             self.module_edit.setText("")
             self.tags_edit.setText("")
             self.timeline_list.clear()
+            if hasattr(self, "screenshot_flow"):
+                self._clear_flow_widgets(self.screenshot_flow)
             return
 
         v = self._current_version

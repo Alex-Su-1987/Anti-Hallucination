@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>雅圖仕 IDP 智能集成平台 - V2 完整版</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
+        body { font-family: 'Inter', sans-serif; overflow-x: hidden; }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 10px; }
+        .hidden-tab { display: none; }
+        .step-inactive { opacity: 0.4; pointer-events: none; }
+        .animate-in { animation: fadeIn 0.4s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-spin-slow { animation: spin 3s linear infinite; }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+    <div id="app">
+        <!-- 導航欄 -->
+        <header class="h-20 bg-white/90 backdrop-blur-xl border-b border-slate-100 sticky top-0 z-50 px-10 flex items-center justify-between">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('home')">
+                <div class="w-11 h-11 bg-blue-600 rounded-2xl flex items-center justify-center text-white shadow-lg shadow-blue-200">
+                    <i data-lucide="fingerprint" size="28"></i>
+                </div>
+                <div>
+                    <span class="font-black text-xl tracking-tighter block leading-none uppercase">ASTROS IDP</span>
+                    <span class="text-[9px] font-black text-blue-500 uppercase tracking-[0.2em] mt-1 block">SMART INTEGRATION PLATFORM</span>
+                </div>
+            </div>
+
+            <nav class="flex items-center bg-slate-100/80 p-1.5 rounded-[22px] gap-1">
+                <button id="nav-home" onclick="switchTab('home')" class="flex items-center gap-2 px-6 py-2.5 rounded-[18px] text-xs font-black transition-all uppercase tracking-wider bg-white text-blue-600 shadow-md">
+                    <i data-lucide="layout" size="16"></i> 工作台
+                </button>
+                <button id="nav-process" onclick="switchTab('process')" class="flex items-center gap-2 px-6 py-2.5 rounded-[18px] text-xs font-black transition-all uppercase tracking-wider text-slate-400 hover:text-slate-600">
+                    <i data-lucide="wand-2" size="16"></i> 智能識別流
+                </button>
+                <button id="nav-templates" onclick="switchTab('templates')" class="flex items-center gap-2 px-6 py-2.5 rounded-[18px] text-xs font-black transition-all uppercase tracking-wider text-slate-400 hover:text-slate-600">
+                    <i data-lucide="layers" size="16"></i> 家族庫管理
+                </button>
+            </nav>
+
+            <div class="flex items-center gap-6">
+                <i data-lucide="bell" class="text-slate-300 cursor-pointer"></i>
+                <div class="w-10 h-10 rounded-2xl bg-slate-100 border border-slate-200 p-1">
+                    <img src="https://ui-avatars.com/api/?name=Admin&background=0284c7&color=fff" class="w-full h-full rounded-xl" alt="avatar">
+                </div>
+            </div>
+        </header>
+
+        <main class="p-10 max-w-7xl mx-auto w-full">
+            <!-- Tab 1: Dashboard -->
+            <div id="tab-home" class="space-y-8 animate-in">
+                <div class="flex justify-between items-end">
+                    <div>
+                        <h1 class="text-3xl font-black tracking-tight text-slate-800 uppercase leading-none">Operational Center</h1>
+                        <p class="text-slate-400 font-bold text-sm mt-2 uppercase tracking-wider">雅圖仕 IDP 智能集成平台 (Astros IDP Platform)</p>
+                    </div>
+                    <button onclick="switchTab('process')" class="bg-blue-600 text-white px-6 py-3 rounded-xl font-black text-xs shadow-lg shadow-blue-200 flex items-center gap-2 hover:bg-blue-700 transition-all uppercase tracking-widest">
+                        <i data-lucide="plus" size="16"></i> 處理新單據 (New Job)
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-4 gap-6">
+                    <div class="bg-white p-6 rounded-[24px] border border-slate-100 shadow-sm">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="p-3 rounded-2xl bg-blue-50 text-blue-600"><i data-lucide="file-text"></i></div>
+                            <span class="text-[11px] font-black px-2 py-1 rounded-lg bg-slate-50 text-slate-400 border border-slate-100">+12.5%</span>
+                        </div>
+                        <p class="text-slate-400 text-xs font-black uppercase tracking-widest">今日處理單據</p>
+                        <p class="text-2xl font-black text-slate-800 mt-1">1,284</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-[24px] border border-slate-100 shadow-sm">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="p-3 rounded-2xl bg-purple-50 text-purple-600"><i data-lucide="zap"></i></div>
+                            <span class="text-[11px] font-black px-2 py-1 rounded-lg bg-slate-50 text-slate-400 border border-slate-100">穩定</span>
+                        </div>
+                        <p class="text-slate-400 text-xs font-black uppercase tracking-widest">AI 識別準確率</p>
+                        <p class="text-2xl font-black text-slate-800 mt-1">99.2%</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-[24px] border border-slate-100 shadow-sm">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="p-3 rounded-2xl bg-emerald-50 text-emerald-600"><i data-lucide="clock"></i></div>
+                            <span class="text-[11px] font-black px-2 py-1 rounded-lg bg-slate-50 text-slate-400 border border-slate-100">+8.4%</span>
+                        </div>
+                        <p class="text-slate-400 text-xs font-black uppercase tracking-widest">RPA 節省工時</p>
+                        <p class="text-2xl font-black text-slate-800 mt-1">342 h</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-[24px] border border-slate-100 shadow-sm">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="p-3 rounded-2xl bg-blue-50 text-blue-600"><i data-lucide="shield-check"></i></div>
+                            <span class="text-[11px] font-black px-2 py-1 rounded-lg bg-slate-50 text-slate-400 border border-slate-100">低壓</span>
+                        </div>
+                        <p class="text-slate-400 text-xs font-black uppercase tracking-widest">系統負載狀態</p>
+                        <p class="text-2xl font-black text-slate-800 mt-1">正常</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-8">
+                    <div class="col-span-2 bg-white p-8 rounded-[32px] border border-slate-100 shadow-sm flex items-center justify-between group cursor-pointer overflow-hidden relative" onclick="switchTab('process')">
+                        <div class="relative z-10">
+                            <h3 class="text-2xl font-black uppercase">訂單管理模組 (PO)</h3>
+                            <p class="text-slate-400 font-bold text-sm mt-2 max-w-md">自動化提取 PDF 單據數據，支持 100% 模版匹配與自動寫入 CSI 系統。</p>
+                            <div class="mt-6 flex items-center gap-4">
+                                <span class="px-3 py-1 bg-blue-50 text-blue-600 rounded-lg text-[10px] font-black uppercase tracking-widest">智能映射已就緒</span>
+                                <span class="px-3 py-1 bg-emerald-50 text-emerald-600 rounded-lg text-[10px] font-black uppercase tracking-widest">RPA 正常運行</span>
+                            </div>
+                        </div>
+                        <div class="w-24 h-24 bg-blue-50 text-blue-600 rounded-3xl flex items-center justify-center group-hover:scale-110 group-hover:bg-blue-600 group-hover:text-white transition-all shadow-sm">
+                            <i data-lucide="file-text" size="40"></i>
+                        </div>
+                    </div>
+                    <div class="bg-slate-900 rounded-[32px] p-8 text-white flex flex-col justify-between shadow-xl">
+                        <div class="flex justify-between items-start">
+                            <div class="p-3 bg-white/10 rounded-2xl"><i data-lucide="cpu" size="24"></i></div>
+                            <div class="text-right">
+                                <p class="text-[10px] font-black text-slate-500 uppercase">System Health</p>
+                                <p class="text-emerald-400 font-black text-xs uppercase tracking-widest mt-1">Excellent</p>
+                            </div>
+                        </div>
+                        <div>
+                            <p class="text-2xl font-black uppercase">Core v1.2</p>
+                            <p class="text-slate-400 text-[10px] font-bold mt-1">Deep Learning Engine Active</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 2: Intelligent Flow (Process) -->
+            <div id="tab-process" class="hidden-tab max-w-6xl mx-auto space-y-8 animate-in">
+                <!-- Progress Header -->
+                <div id="progress-header" class="flex justify-between mb-12 max-w-3xl mx-auto relative px-10">
+                    <div class="absolute top-5 left-10 right-10 h-0.5 bg-slate-200"></div>
+                    <div id="step-dot-1" class="relative z-10 flex flex-col items-center gap-2">
+                        <div class="w-10 h-10 rounded-2xl flex items-center justify-center font-black bg-blue-600 text-white shadow-lg scale-110">1</div>
+                        <span class="text-[10px] font-black uppercase tracking-tighter text-blue-600">數據讀取</span>
+                    </div>
+                    <div id="step-dot-2" class="relative z-10 flex flex-col items-center gap-2">
+                        <div class="w-10 h-10 rounded-2xl flex items-center justify-center font-black bg-white border-2 border-slate-200 text-slate-300">2</div>
+                        <span class="text-[10px] font-black uppercase tracking-tighter text-slate-400">規則映射</span>
+                    </div>
+                    <div id="step-dot-3" class="relative z-10 flex flex-col items-center gap-2">
+                        <div class="w-10 h-10 rounded-2xl flex items-center justify-center font-black bg-white border-2 border-slate-200 text-slate-300">3</div>
+                        <span class="text-[10px] font-black uppercase tracking-tighter text-slate-400">完整性校驗</span>
+                    </div>
+                    <div id="step-dot-4" class="relative z-10 flex flex-col items-center gap-2">
+                        <div class="w-10 h-10 rounded-2xl flex items-center justify-center font-black bg-white border-2 border-slate-200 text-slate-300">4</div>
+                        <span class="text-[10px] font-black uppercase tracking-tighter text-slate-400">CSI 系統寫入</span>
+                    </div>
+                </div>
+
+                <!-- Step 1: Upload & Analysis -->
+                <div id="step-content-1" class="bg-white p-16 rounded-[40px] border border-slate-100 shadow-xl text-center space-y-6">
+                    <div id="upload-zone" class="cursor-pointer group" onclick="handleUpload()">
+                        <div class="w-24 h-24 bg-blue-50 text-blue-600 rounded-[32px] flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-all border border-blue-100 shadow-inner">
+                            <i data-lucide="upload-cloud" size="48"></i>
+                        </div>
+                        <h2 class="text-2xl font-black text-slate-800 uppercase tracking-tighter">上傳單據進行 AI 識別 / DROP FILE</h2>
+                        <p class="text-slate-400 font-bold uppercase text-xs tracking-widest">Supported formats: PDF, JPG, PNG, Excel</p>
+                    </div>
+
+                    <div id="analysis-loading" class="hidden py-10 space-y-4">
+                        <div class="w-16 h-16 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto"></div>
+                        <p class="text-blue-600 font-black animate-pulse uppercase tracking-[0.2em] text-[10px]">AI 引擎深度掃描中...</p>
+                    </div>
+
+                    <div id="analysis-result-card" class="hidden mt-10 p-8 border rounded-[32px] text-left flex items-start gap-6">
+                        <div id="result-icon-bg" class="shrink-0 w-16 h-16 rounded-2xl flex items-center justify-center shadow-lg text-white">
+                            <i id="result-icon" size="32"></i>
+                        </div>
+                        <div class="space-y-4 flex-1">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <h3 id="result-title" class="text-xl font-black uppercase tracking-tighter text-slate-800"></h3>
+                                    <span id="result-badge" class="hidden bg-emerald-600 text-white text-[9px] px-2 py-0.5 rounded-full font-black uppercase">Verified</span>
+                                </div>
+                                <p id="result-desc" class="font-bold text-sm mt-1 text-slate-500"></p>
+                            </div>
+                            <div id="result-actions" class="flex flex-wrap gap-4"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2: Mapping Configuration -->
+                <div id="step-content-2" class="hidden-tab space-y-6">
+                    <div class="bg-slate-900 rounded-[32px] p-6 text-white flex justify-between items-center px-8 shadow-2xl">
+                        <div class="flex items-center gap-6">
+                            <div class="w-12 h-12 bg-blue-600 rounded-2xl flex items-center justify-center shadow-lg font-black"><i data-lucide="table" size="24"></i></div>
+                            <div>
+                                <span class="text-[10px] font-black bg-blue-600 px-3 py-1 rounded-full uppercase tracking-widest">Step 2: Mapping Configuration</span>
+                                <p class="mt-1 text-slate-300 font-bold text-sm">定義單據內容與 CSI 數據庫字段的對應關係。</p>
+                            </div>
+                        </div>
+                        <button class="bg-blue-600 hover:bg-blue-500 text-white px-6 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest flex items-center gap-2 transition-all shadow-lg">
+                            <i data-lucide="plus" size="14"></i> 添加映射 (Add New Mapping)
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-8 h-[580px]">
+                        <!-- PDF Preview Mock -->
+                        <div class="bg-white rounded-[40px] border border-slate-100 p-6 relative flex flex-col shadow-sm h-full">
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Document OCR Preview</span>
+                                <div class="flex gap-2">
+                                    <button class="p-2 bg-slate-50 rounded-lg text-slate-400"><i data-lucide="search" size="14"></i></button>
+                                    <button class="p-2 bg-slate-50 rounded-lg text-slate-400"><i data-lucide="refresh-cw" size="14"></i></button>
+                                </div>
+                            </div>
+                            <div class="flex-1 bg-slate-100 rounded-[32px] border-2 border-slate-200 flex flex-col p-8 overflow-hidden relative">
+                                <div class="space-y-4 opacity-40">
+                                    <div class="h-4 bg-slate-300 w-1/3 rounded"></div>
+                                    <div class="h-10 bg-white w-full rounded shadow-sm flex items-center px-4 font-black text-xs text-slate-400 uppercase">Purchase Order</div>
+                                    <div class="grid grid-cols-2 gap-4">
+                                        <div class="h-20 bg-white rounded p-3 space-y-2">
+                                            <div class="h-2 bg-slate-200 w-1/2"></div>
+                                            <div class="h-2 bg-slate-200 w-3/4"></div>
+                                        </div>
+                                        <div class="h-20 bg-white rounded p-3 space-y-2 border-2 border-blue-400/30 relative">
+                                            <div class="h-2 bg-slate-200 w-1/2"></div>
+                                            <div class="h-2 bg-blue-100 w-3/4"></div>
+                                            <div class="absolute top-1 right-1"><i data-lucide="check-circle" size="10" class="text-blue-500"></i></div>
+                                        </div>
+                                    </div>
+                                    <div class="h-32 bg-white w-full rounded"></div>
+                                </div>
+                                <div class="absolute inset-0 flex items-center justify-center">
+                                    <div class="bg-blue-600/90 text-white px-4 py-2 rounded-full font-black text-[10px] uppercase tracking-widest flex items-center gap-2 shadow-lg">
+                                        <i data-lucide="activity" size="12" class="animate-pulse"></i> OCR Live View
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Mapping UI -->
+                        <div class="bg-white rounded-[40px] border border-slate-100 p-8 flex flex-col shadow-sm">
+                            <h4 class="font-black text-slate-800 mb-6 flex items-center gap-2 uppercase tracking-tighter text-sm"><i data-lucide="layers" size="18" class="text-blue-600"></i> Mapping Table</h4>
+                            <div id="mapping-list" class="flex-1 overflow-y-auto space-y-4 pr-2 custom-scrollbar">
+                                <!-- Fields dynamically inserted -->
+                            </div>
+                            <button onclick="goToStep(3)" class="w-full bg-blue-600 text-white py-4 rounded-2xl font-black text-md mt-6 shadow-xl uppercase tracking-widest hover:bg-blue-700 transition-all">
+                                Validate & Proceed
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 3: Review -->
+                <div id="step-content-3" class="hidden-tab space-y-6">
+                    <div class="flex justify-between items-center bg-white p-6 rounded-[32px] border border-slate-100 shadow-sm">
+                        <div>
+                            <h2 class="text-2xl font-black text-slate-800 uppercase tracking-tighter flex items-center gap-3">
+                                <i data-lucide="shield-check" size="28" class="text-emerald-600"></i> Review Extracted Data
+                            </h2>
+                            <p class="text-slate-500 text-xs mt-1 font-bold uppercase tracking-wider">請根據 PDF 內容核對提取字段的準確性</p>
+                        </div>
+                        <div id="review-template-badge" class="hidden bg-emerald-50 border border-emerald-100 px-4 py-2 rounded-xl flex items-center gap-2">
+                            <i data-lucide="zap" size="16" class="text-emerald-600"></i>
+                            <span id="review-template-text" class="text-emerald-600 font-black text-[10px] uppercase tracking-widest">Matched Template: T001 (Disney)</span>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-8 h-[550px]">
+                        <div id="pdf-placeholder" class="bg-slate-100 rounded-[40px] border-2 border-dashed border-slate-200 flex items-center justify-center text-slate-300 font-black text-xs uppercase tracking-widest italic">Reference PDF Document</div>
+                        <div class="bg-white rounded-[40px] border border-slate-100 p-8 shadow-sm flex flex-col">
+                           <h4 class="font-black text-slate-800 mb-6 uppercase tracking-tighter text-sm flex items-center gap-2">
+                               <i data-lucide="table" size="18" class="text-blue-600"></i> Data Confirmation
+                           </h4>
+                           <div id="review-list" class="flex-1 overflow-y-auto space-y-3 pr-2 custom-scrollbar">
+                               <!-- Review Fields -->
+                           </div>
+                           <button onclick="startRpa()" class="w-full bg-blue-600 text-white py-4 rounded-2xl font-black text-lg mt-6 shadow-xl hover:bg-blue-700 transition-all uppercase tracking-[0.2em]">
+                             Commit to CSI System
+                           </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 4 (5): RPA Processing -->
+                <div id="step-content-5" class="hidden-tab text-center py-20">
+                    <div class="w-24 h-24 bg-blue-50 text-blue-600 rounded-[32px] flex items-center justify-center mx-auto mb-8 relative overflow-hidden border border-blue-100 shadow-inner">
+                        <i data-lucide="cpu" size="48" class="relative z-10 animate-pulse"></i>
+                        <div id="rpa-bar-fill" class="absolute bottom-0 left-0 right-0 bg-blue-600/20 transition-all duration-100" style="height: 0%"></div>
+                    </div>
+                    <h2 class="text-3xl font-black text-slate-800 tracking-tighter uppercase leading-none">RPA Robot Syncing...</h2>
+                    <div class="max-w-xl mx-auto mt-12 space-y-4 px-6">
+                        <div class="flex justify-between text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                          <span id="rpa-text">Database Injection: 0%</span>
+                          <span>Target: CSI_PROD_SVR</span>
+                        </div>
+                        <div class="h-4 bg-slate-100 rounded-full overflow-hidden p-1 shadow-inner">
+                            <div id="rpa-progress-bar" class="h-full bg-blue-600 rounded-full transition-all duration-100" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 6: Completion -->
+                <div id="step-content-6" class="hidden-tab max-w-xl mx-auto text-center py-20 bg-white rounded-[40px] border border-slate-100 shadow-2xl">
+                    <div class="w-24 h-24 bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-6 shadow-inner"><i data-lucide="check-circle" size="48"></i></div>
+                    <h2 class="text-3xl font-black text-slate-800 uppercase tracking-tighter">Job Completed</h2>
+                    <p class="text-slate-400 mt-2 font-bold uppercase text-sm tracking-wider px-10">數據已成功寫入 CSI 系統並歸檔至客戶家族庫歷史記錄。</p>
+                    <button onclick="switchTab('home')" class="mt-12 bg-slate-900 text-white px-10 py-4 rounded-2xl font-black uppercase tracking-widest hover:bg-slate-800 transition-all shadow-lg">Back to Workspace</button>
+                </div>
+            </div>
+
+            <!-- Tab 3: Templates (Placeholder) -->
+            <div id="tab-templates" class="hidden-tab space-y-8 animate-in text-center py-20 bg-white rounded-[40px] border border-slate-100 border-dashed">
+<div class="space-y-6 text-left">
+    <div class="flex justify-between items-end mb-6">
+        <div>
+            <h2 class="text-2xl font-black text-slate-800 uppercase tracking-tighter">Template Library</h2>
+            <p class="text-slate-400 font-bold text-sm uppercase tracking-wider">管理客户家族库及其 PO 映射版本</p>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-3 gap-6">
+        <div class="bg-white rounded-[32px] border border-slate-100 p-6 shadow-sm hover:shadow-md transition-all">
+            <div class="flex items-center gap-4 mb-6">
+                <div class="w-12 h-12 bg-blue-50 rounded-2xl flex items-center justify-center text-blue-600 font-black">D</div>
+                <div>
+                    <h3 class="font-black text-slate-800">Disney Parks</h3>
+                    <p class="text-[10px] text-slate-400 font-bold uppercase">ID: CUST-001</p>
+                </div>
+            </div>
+            <div class="space-y-3">
+                <div class="flex justify-between items-center p-3 bg-slate-50 rounded-xl border border-slate-100">
+                    <span class="text-xs font-black text-slate-600">PO Version v2.1</span>
+                    <span class="px-2 py-0.5 bg-emerald-100 text-emerald-600 text-[9px] font-black rounded uppercase">Active</span>
+                </div>
+                <div class="flex justify-between items-center p-3 bg-slate-50 rounded-xl border border-slate-100">
+                    <span class="text-xs font-black text-slate-600">PO Version v1.0</span>
+                    <span class="px-2 py-0.5 bg-slate-200 text-slate-400 text-[9px] font-black rounded uppercase">Archived</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-[32px] border border-slate-100 p-6 shadow-sm hover:shadow-md transition-all">
+            <div class="flex items-center gap-4 mb-6">
+                <div class="w-12 h-12 bg-slate-900 rounded-2xl flex items-center justify-center text-white font-black">A</div>
+                <div>
+                    <h3 class="font-black text-slate-800">Apple Inc.</h3>
+                    <p class="text-[10px] text-slate-400 font-bold uppercase">ID: CUST-042</p>
+                </div>
+            </div>
+            <div class="space-y-3">
+                <div class="flex justify-between items-center p-3 bg-slate-50 rounded-xl border border-slate-100">
+                    <span class="text-xs font-black text-slate-600">Global Supply v4</span>
+                    <span class="px-2 py-0.5 bg-emerald-100 text-emerald-600 text-[9px] font-black rounded uppercase">Active</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-[32px] border border-slate-100 p-6 shadow-sm hover:shadow-md transition-all">
+            <div class="flex items-center gap-4 mb-6">
+                <div class="w-12 h-12 bg-orange-50 rounded-2xl flex items-center justify-center text-orange-600 font-black">N</div>
+                <div>
+                    <h3 class="font-black text-slate-800">Nike Logistics</h3>
+                    <p class="text-[10px] text-slate-400 font-bold uppercase">ID: CUST-089</p>
+                </div>
+            </div>
+            <div class="space-y-3 text-center py-4 border-2 border-dashed border-slate-100 rounded-xl">
+                <button class="text-blue-600 font-black text-xs uppercase tracking-widest">+ Add New Version</button>
+            </div>
+        </div>
+    </div>
+</div>
+                <i data-lucide="layers" size="64" class="mx-auto text-slate-200 mb-4"></i>
+                <h2 class="text-2xl font-black text-slate-300 uppercase tracking-widest">家族庫模版管理 / Template Manager</h2>
+                <p class="text-slate-400 font-bold max-w-md mx-auto mt-2">已列出所有已註冊的客戶單據模版、映射版本與準確度統計。</p>
+            </div>
+        </main>
+
+        <footer class="p-8 text-center border-t border-slate-100">
+            <p class="text-[9px] font-black text-slate-300 uppercase tracking-[0.4em]">雅圖仕 IDP 智能集成平台 ・ PROD ENV ・ VERSION 1.2.5</p>
+        </footer>
+    </div>
+
+    <script>
+        // --- App State ---
+        let currentTab = 'home';
+        let currentStep = 1;
+        let processCounter = 0;
+        let analysisResult = null; // 'new', 'exact', 'similar'
+
+        const mappingFields = [
+            { label: 'P.O. NO:', mapping: 'CSI_ORDER_REF', value: 'PO-2024-08821' },
+            { label: 'Date of Order:', mapping: 'ORDER_DATE', value: '2024/05/20' },
+            { label: 'Item SKU:', mapping: 'PRODUCT_SKU', value: 'BK-992-WH' },
+            { label: 'Quantity:', mapping: 'ORDER_QTY', value: '5,000' }
+        ];
+
+        // --- Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            renderMappingList();
+            renderReviewList();
+        });
+
+        // --- Tab Management ---
+        function switchTab(tabId) {
+            currentTab = tabId;
+            currentStep = 1;
+
+            // Update UI tabs
+            document.querySelectorAll('main > div').forEach(div => div.classList.add('hidden-tab'));
+            document.getElementById('tab-' + tabId).classList.remove('hidden-tab');
+
+            // Update Nav
+            document.querySelectorAll('nav button').forEach(btn => {
+                btn.classList.remove('bg-white', 'text-blue-600', 'shadow-md');
+                btn.classList.add('text-slate-400');
+            });
+            const activeBtn = document.getElementById('nav-' + tabId);
+            activeBtn.classList.remove('text-slate-400');
+            activeBtn.classList.add('bg-white', 'text-blue-600', 'shadow-md');
+
+            if(tabId === 'process') resetProcess();
+            lucide.createIcons();
+        }
+
+        // --- Step Management ---
+        function goToStep(stepNum) {
+            currentStep = stepNum;
+            // Hide all content
+            document.querySelectorAll('#tab-process > div').forEach(div => {
+                if(div.id.startsWith('step-content-')) div.classList.add('hidden-tab');
+            });
+            // Show target
+            const targetContent = document.getElementById('step-content-' + stepNum);
+            if(targetContent) targetContent.classList.remove('hidden-tab');
+
+            // Update Progress Dots
+            for(let i=1; i<=4; i++) {
+                const dot = document.getElementById('step-dot-' + i);
+                const circle = dot.querySelector('div');
+                const label = dot.querySelector('span');
+
+                if (i < stepNum) {
+                    circle.className = "w-10 h-10 rounded-2xl flex items-center justify-center font-black bg-blue-600 text-white shadow-lg";
+                    circle.innerHTML = '<i data-lucide="check" size="20"></i>';
+                    label.classList.add('text-blue-600');
+                } else if (i === stepNum) {
+                    circle.className = "w-10 h-10 rounded-2xl flex items-center justify-center font-black bg-blue-600 text-white shadow-lg scale-110";
+                    circle.innerHTML = i;
+                    label.classList.add('text-blue-600');
+                } else {
+                    circle.className = "w-10 h-10 rounded-2xl flex items-center justify-center font-black bg-white border-2 border-slate-200 text-slate-300";
+                    circle.innerHTML = i;
+                    label.className = "text-[10px] font-black uppercase tracking-tighter text-slate-400";
+                }
+            }
+            lucide.createIcons();
+        }
+
+        // --- Step 1 Logic ---
+        function handleUpload() {
+            document.getElementById('upload-zone').classList.add('hidden');
+            document.getElementById('analysis-loading').classList.remove('hidden');
+            document.getElementById('analysis-result-card').classList.add('hidden');
+
+            setTimeout(() => {
+                const scenarios = ['new', 'exact', 'similar'];
+                analysisResult = scenarios[processCounter % 3];
+                processCounter++;
+
+                renderAnalysisCard(analysisResult);
+
+                document.getElementById('analysis-loading').classList.add('hidden');
+                document.getElementById('analysis-result-card').classList.remove('hidden');
+                lucide.createIcons();
+            }, 1500);
+        }
+
+        function renderAnalysisCard(type) {
+            const card = document.getElementById('analysis-result-card');
+            const iconBg = document.getElementById('result-icon-bg');
+            const icon = document.getElementById('result-icon');
+            const title = document.getElementById('result-title');
+            const desc = document.getElementById('result-desc');
+            const badge = document.getElementById('result-badge');
+            const actions = document.getElementById('result-actions');
+
+            actions.innerHTML = '';
+            badge.classList.add('hidden');
+
+            if (type === 'exact') {
+                card.className = "mt-10 p-8 border rounded-[32px] animate-in text-left flex items-start gap-6 bg-emerald-50 border-emerald-200";
+                iconBg.className = "shrink-0 w-16 h-16 rounded-2xl flex items-center justify-center shadow-lg text-white bg-emerald-600";
+                icon.setAttribute('data-lucide', 'zap');
+                title.innerText = '100% Template Match';
+                badge.classList.remove('hidden');
+                desc.innerText = '模版完美匹配，系統將自動跳過規則映射，直接進行數據核對。';
+                actions.innerHTML = `<button onclick="goToStep(3)" class="bg-emerald-600 hover:bg-emerald-700 px-8 py-3 rounded-2xl font-black text-sm transition-all shadow-lg uppercase tracking-widest text-white">直接核對數據 (Skip Mapping)</button>`;
+            } else if (type === 'similar') {
+                card.className = "mt-10 p-8 border rounded-[32px] animate-in text-left flex items-start gap-6 bg-amber-50 border-amber-200";
+                iconBg.className = "shrink-0 w-16 h-16 rounded-2xl flex items-center justify-center shadow-lg text-white bg-amber-500";
+                icon.setAttribute('data-lucide', 'layers');
+                title.innerText = 'High Similarity Found';
+                desc.innerText = '檢測到相似度 85% 的模版，建議選擇處理方式。';
+                actions.innerHTML = `
+                    <button onclick="goToStep(3)" class="bg-emerald-600 hover:bg-emerald-700 px-8 py-3 rounded-2xl font-black text-sm transition-all shadow-lg uppercase tracking-widest text-white">歸集到現有 PO 模版</button>
+                    <button onclick="goToStep(2)" class="bg-amber-500 hover:bg-amber-600 px-8 py-3 rounded-2xl font-black text-sm transition-all shadow-lg uppercase tracking-widest text-white">創新新 PO 模版</button>
+                `;
+            } else {
+                card.className = "mt-10 p-8 border rounded-[32px] animate-in text-left flex items-start gap-6 bg-blue-50 border-blue-200";
+                iconBg.className = "shrink-0 w-16 h-16 rounded-2xl flex items-center justify-center shadow-lg text-white bg-blue-600";
+                icon.setAttribute('data-lucide', 'plus');
+                title.innerText = 'New Customer Pattern';
+                desc.innerText = '未檢測到家族庫模版，請手動定義該客戶的數據映射規則。';
+                actions.innerHTML = `<button onclick="goToStep(2)" class="bg-blue-600 hover:bg-blue-700 px-8 py-3 rounded-2xl font-black text-sm transition-all shadow-lg uppercase tracking-widest text-white">進入規則映射</button>`;
+            }
+        }
+
+        // --- Step 2 UI Rendering ---
+        function renderMappingList() {
+            const list = document.getElementById('mapping-list');
+            list.innerHTML = mappingFields.map(f => `
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100 flex items-center gap-4 hover:border-blue-300 transition-all group">
+                    <div class="flex-1 min-w-0">
+                       <label class="text-[9px] font-black text-slate-400 uppercase tracking-widest block mb-1">OCR Label</label>
+                       <input type="text" value="${f.label}" class="w-full bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-xs font-black text-slate-700 outline-none" readonly />
+                    </div>
+                    <div class="text-blue-500"><i data-lucide="arrow-right" size="14"></i></div>
+                    <div class="flex-1 min-w-0">
+                       <label class="text-[9px] font-black text-slate-400 uppercase tracking-widest block mb-1">CSI Target</label>
+                       <select class="w-full bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-[11px] font-black text-blue-600 outline-none">
+                          <option>${f.mapping}</option>
+                       </select>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // --- Step 3 UI Rendering ---
+        function renderReviewList() {
+            const list = document.getElementById('review-list');
+            list.innerHTML = mappingFields.map(f => `
+                <div class="p-4 rounded-2xl border bg-slate-50 border-slate-100 flex justify-between items-center hover:bg-white hover:shadow-md transition-all group">
+                  <div class="flex flex-col flex-1">
+                      <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest">${f.label}</label>
+                      <input type="text" class="font-black text-slate-800 mt-1 uppercase bg-transparent outline-none w-full" value="${f.value}" />
+                  </div>
+                  <div class="bg-emerald-50 text-emerald-600 p-2 rounded-xl border border-emerald-100"><i data-lucide="check-circle" size="18"></i></div>
+                </div>
+            `).join('');
+        }
+
+        // --- Step 4 (RPA) Logic ---
+        function startRpa() {
+            goToStep(5);
+            let prog = 0;
+            const barFill = document.getElementById('rpa-bar-fill');
+            const progressBar = document.getElementById('rpa-progress-bar');
+            const rpaText = document.getElementById('rpa-text');
+
+            const interval = setInterval(() => {
+                prog += 5;
+                barFill.style.height = prog + '%';
+                progressBar.style.width = prog + '%';
+                rpaText.innerText = `Database Injection: ${prog}%`;
+
+                if (prog >= 100) {
+                    clearInterval(interval);
+                    setTimeout(() => goToStep(6), 500);
+                }
+            }, 100);
+        }
+
+        function resetProcess() {
+            document.getElementById('upload-zone').classList.remove('hidden');
+            document.getElementById('analysis-result-card').classList.add('hidden');
+            goToStep(1);
+        }
+    </script>
+</body>
+</html>
