@@ -1089,6 +1089,33 @@ class MainWindow(QMainWindow):
 
         right.addWidget(meta_frame, 2)
 
+        screenshots_frame = QFrame()
+        screenshots_frame.setObjectName("InnerCard")
+        s_layout = QVBoxLayout(screenshots_frame)
+        s_layout.setContentsMargins(16, 16, 16, 16)
+        s_layout.setSpacing(10)
+
+        s_head = QHBoxLayout()
+        s_head.addWidget(QLabel("截图"))
+        s_head.addStretch()
+        self.btn_add_screenshot = QPushButton("添加截图")
+        self.btn_add_screenshot.setObjectName("SmallGhost")
+        self.btn_add_screenshot.clicked.connect(self._on_add_screenshot_clicked)
+        s_head.addWidget(self.btn_add_screenshot)
+        s_layout.addLayout(s_head)
+
+        self.screenshot_scroll = QScrollArea()
+        self.screenshot_scroll.setWidgetResizable(True)
+        self.screenshot_scroll.setFrameShape(QFrame.NoFrame)
+        self.screenshot_scroll.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        container = QWidget()
+        self.screenshot_flow = FlowLayout(container, spacing=12)
+        container.setLayout(self.screenshot_flow)
+        self.screenshot_scroll.setWidget(container)
+        s_layout.addWidget(self.screenshot_scroll, 1)
+
+        right.addWidget(screenshots_frame, 1)
+
         bottom_row = QHBoxLayout()
         bottom_row.setSpacing(14)
         right.addLayout(bottom_row, 2)
@@ -1166,7 +1193,6 @@ class MainWindow(QMainWindow):
         self.current_project_label.setText(proj.name)
         self.project_page_title.setText(proj.name)
         self._load_versions_for_current_project()
-        self._go_project_page()
 
     def _load_versions_for_current_project(self) -> None:
         self.version_tree.clear()
@@ -1217,6 +1243,8 @@ class MainWindow(QMainWindow):
                 self.resource_list.addItem(header_item)
             resources = ResourceService.list_resources(v.id)
             for res in resources:
+                if res.kind == "screenshot":
+                    continue
                 label = f"[{res.kind}] {res.display_name}"
                 item = QListWidgetItem(label)
                 item.setData(Qt.UserRole, res)
