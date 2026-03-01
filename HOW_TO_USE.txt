@@ -1,0 +1,60 @@
+🔥 Anti-Hallucination 使用指南
+
+如果你从 GitHub 下载了项目但不能运行，请按以下步骤操作：
+
+## 方法一：最简单（推荐）
+1. 找开发者要打包好的 `AntiHallucination.exe` 文件
+2. 双击即可运行
+3. 无需安装任何其他软件
+
+## 方法二：自己安装运行
+如果开发者没有提供 .exe 文件：
+
+### 步骤1：安装 Python
+1. 下载 Python 3.10+：https://www.python.org/downloads/
+2. 安装时勾选 "Add Python to PATH"
+3. 完成安装
+
+### 步骤2：安装依赖
+打开命令提示符（CMD），执行：
+```
+pip install PySide6
+```
+
+### 步骤3：运行项目
+1. 进入项目文件夹
+2. 双击 `run_dev.bat`
+3. 或执行：`python -m app.main`
+
+## 方法三：自己打包
+如果你想创建 .exe 文件：
+
+### 步骤1：安装打包工具
+```
+pip install pyinstaller
+```
+
+### 步骤2：打包
+```
+pyinstaller --onefile --windowed --name AntiHallucination app/main.py
+```
+
+### 步骤3：获取可执行文件
+在 `dist/` 文件夹中找到 `AntiHallucination.exe`
+
+## 快速检查
+运行 `check_environment.bat` 检查环境是否完整。
+
+## 常见错误
+1. "Python was not found" → 安装 Python
+2. "No module named 'PySide6'" → 执行：pip install PySide6
+3. 其他错误 → 联系开发者
+
+## 联系支持
+如果以上方法都不行，请：
+1. 截图错误信息
+2. 说明你的操作系统
+3. 联系项目开发者
+
+---
+简单来说：要么用 .exe 文件，要么装 Python 再运行。

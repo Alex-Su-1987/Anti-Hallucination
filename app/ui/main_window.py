@@ -13,6 +13,7 @@ from PySide6.QtCore import (
     QSize,
     QPropertyAnimation,
     QEasingCurve,
+    QSettings,
 )
 from PySide6.QtGui import QDesktopServices, QColor, QPixmap, QIcon
 from PySide6.QtWidgets import (
@@ -496,6 +497,7 @@ class MainWindow(QMainWindow):
         self._current_version: Optional[Version] = None
         self._versions_by_id: dict[int, Version] = {}
         self._resource_mode: str = "current"  # "current" or "branch"
+        self._theme: str = self._load_theme()
 
         self._apply_styles()
         self._build_ui()
@@ -515,11 +517,31 @@ class MainWindow(QMainWindow):
         height = min(820, int(geo.height() * 0.9))
         self.resize(max(1024, width), max(700, height))
 
+    def _load_theme(self) -> str:
+        settings = QSettings("AntiHallucination", "AntiHallucination")
+        theme = settings.value("ui/theme", "light")
+        return theme if theme in ("light", "dark") else "light"
+
+    def _save_theme(self) -> None:
+        settings = QSettings("AntiHallucination", "AntiHallucination")
+        settings.setValue("ui/theme", self._theme)
+
+    def _toggle_theme(self) -> None:
+        self._theme = "dark" if self._theme != "dark" else "light"
+        self._save_theme()
+        self._apply_styles()
+        self._update_theme_button_icon()
+
+    def _update_theme_button_icon(self) -> None:
+        if hasattr(self, "btn_theme_toggle"):
+            icon_text = "🌙" if self._theme == "light" else "☀️"
+            self.btn_theme_toggle.setText(icon_text)
+
     def _apply_styles(self) -> None:
         app = QApplication.instance()
         if app is None:
             return
-        app.setStyleSheet(get_modern_stylesheet())
+        app.setStyleSheet(get_modern_stylesheet(self._theme))
 
     # UI 搭建
     def _build_ui(self) -> None:
@@ -554,6 +576,14 @@ class MainWindow(QMainWindow):
         header_layout.addStretch()
 
         # User / Actions area
+        self.btn_theme_toggle = QPushButton("🌙")
+        self.btn_theme_toggle.setObjectName("GhostButton")
+        self.btn_theme_toggle.setFixedSize(36, 36)
+        self.btn_theme_toggle.setCursor(Qt.PointingHandCursor)
+        self.btn_theme_toggle.clicked.connect(self._toggle_theme)
+        self._update_theme_button_icon()
+        header_layout.addWidget(self.btn_theme_toggle)
+
         btn_home = QPushButton("首页")
         btn_home.setObjectName("GhostButton")
         btn_home.setCursor(Qt.PointingHandCursor)
@@ -776,11 +806,15 @@ class MainWindow(QMainWindow):
         ss_head = QHBoxLayout()
         ss_head.addWidget(QLabel("截图", objectName="SectionTitle"))
         ss_head.addStretch()
-        btn_add_ss = QPushButton("+")
+        
+        # IMPROVED: Add Screenshot Button
+        btn_add_ss = QPushButton(" 上传截图")
         btn_add_ss.setObjectName("GhostButton")
-        btn_add_ss.setFixedSize(32, 32)
+        btn_add_ss.setIcon(QIcon()) # Can set icon later if needed, text is better now
+        btn_add_ss.setCursor(Qt.PointingHandCursor)
         btn_add_ss.clicked.connect(self._on_add_screenshot_clicked)
         ss_head.addWidget(btn_add_ss)
+        
         ss_layout.addLayout(ss_head)
         
         self.screenshot_list = QListWidget()
@@ -812,9 +846,10 @@ class MainWindow(QMainWindow):
         self.resource_mode_combo.currentIndexChanged.connect(self._on_resource_mode_changed)
         res_head.addWidget(self.resource_mode_combo)
         
-        btn_add_res = QPushButton("+")
+        # IMPROVED: Add Resource Button
+        btn_add_res = QPushButton(" 添加资源")
         btn_add_res.setObjectName("GhostButton")
-        btn_add_res.setFixedSize(32, 32)
+        btn_add_res.setCursor(Qt.PointingHandCursor)
         # Menu for add resource
         self.btn_add_res = btn_add_res
         self.btn_add_res.clicked.connect(self._show_add_resource_menu)
@@ -856,8 +891,8 @@ class MainWindow(QMainWindow):
 
     def _show_add_resource_menu(self) -> None:
         menu = QMenu(self)
-        act_file = menu.addAction("导入文件")
-        act_url = menu.addAction("添加 URL")
+        act_file = menu.addAction("📄 导入文件")
+        act_url = menu.addAction("🔗 添加 URL")
         
         # Show menu at button position
         pos = self.btn_add_res.mapToGlobal(QPoint(0, self.btn_add_res.height()))
@@ -939,7 +974,9 @@ class MainWindow(QMainWindow):
                 header_item = QListWidgetItem(f"🌿 {v.title}")
                 header_item.setFlags(Qt.ItemIsEnabled)
                 header_item.setTextAlignment(Qt.AlignCenter)
-                header_item.setForeground(QColor("#94a3b8"))
+                # Note: Setting color directly here might conflict with theme changes if not careful, 
+                # but let's stick to QSS handling most colors. 
+                # Ideally use a custom delegate or widget, but simple item is okay.
                 self.resource_list.addItem(header_item)
             resources = ResourceService.list_resources(v.id)
             for res in resources:
