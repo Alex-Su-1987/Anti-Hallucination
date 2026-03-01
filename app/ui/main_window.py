@@ -48,6 +48,7 @@ from PySide6.QtWidgets import (
 from app.services.project_service import ProjectService, Project
 from app.services.version_service import VersionService, Version
 from app.services.resource_service import ResourceService, Resource
+from app.ui.styles import get_modern_stylesheet
 
 
 def _parse_metadata(metadata_json: str | None) -> dict[str, Any]:
@@ -59,378 +60,6 @@ def _parse_metadata(metadata_json: str | None) -> dict[str, Any]:
         return data if isinstance(data, dict) else {}
     except Exception:
         return {}
-
-
-def _light_stylesheet() -> str:
-    return """
-        QMainWindow {
-            background-color: qlineargradient(
-                x1:0, y1:0, x2:1, y2:1,
-                stop:0 #f6f9ff, stop:1 #f1f6ff
-            );
-        }
-
-        #HeaderBar {
-            background-color: #ffffff;
-            border-radius: 16px;
-            border: 1px solid #e8eeff;
-        }
-
-        QFrame#CardFrame {
-            background-color: #ffffff;
-            border-radius: 18px;
-            border: 1px solid #e8eeff;
-        }
-
-        QFrame#InnerCard {
-            background-color: #f7f9ff;
-            border-radius: 16px;
-            border: 1px solid #e8eeff;
-        }
-
-        QLabel {
-            color: #1f2933;
-            font-size: 13px;
-        }
-
-        QLabel#PageTitle {
-            font-size: 20px;
-            font-weight: 800;
-            color: #0f172a;
-        }
-
-        QLabel#PageSubtitle {
-            color: #64748b;
-        }
-
-        QPushButton {
-            background-color: #2f6bff;
-            color: white;
-            border-radius: 12px;
-            padding: 9px 14px;
-            border: none;
-            font-weight: 600;
-        }
-
-        QPushButton:hover {
-            background-color: #205cff;
-        }
-
-        QPushButton#ThemeToggleButton {
-            background-color: #eef3ff;
-            color: #334155;
-            border: 1px solid #dbe4ff;
-            font-weight: 600;
-        }
-
-        QPushButton#ThemeToggleButton:hover {
-            background-color: #e6ecff;
-        }
-
-        QPushButton#NavButton {
-            background-color: transparent;
-            color: #334155;
-            border: 1px solid transparent;
-            padding: 8px 14px;
-            border-radius: 999px;
-            font-weight: 700;
-        }
-
-        QPushButton#NavButton:checked {
-            background-color: #eef3ff;
-            border: 1px solid #dbe4ff;
-            color: #1d4ed8;
-        }
-
-        QPushButton#NavButton:hover {
-            background-color: #f3f6ff;
-        }
-
-        QPushButton#GhostButton {
-            background-color: #ffffff;
-            color: #1d4ed8;
-            border: 1px solid #dbe4ff;
-            border-radius: 12px;
-            padding: 9px 14px;
-            font-weight: 700;
-        }
-
-        QPushButton#GhostButton:hover {
-            background-color: #f3f6ff;
-        }
-
-        QPushButton#SmallPrimary {
-            padding: 7px 12px;
-            border-radius: 10px;
-        }
-
-        QPushButton#SmallGhost {
-            background-color: #ffffff;
-            color: #1d4ed8;
-            border: 1px solid #dbe4ff;
-            border-radius: 10px;
-            padding: 7px 12px;
-            font-weight: 700;
-        }
-
-        QPushButton#SmallGhost:hover {
-            background-color: #f3f6ff;
-        }
-
-        QLabel#Chip {
-            background-color: #eef3ff;
-            color: #1d4ed8;
-            border: 1px solid #dbe4ff;
-            border-radius: 999px;
-            padding: 4px 10px;
-            font-weight: 800;
-            font-size: 11px;
-        }
-
-        QLabel#MutedText {
-            color: #64748b;
-        }
-
-        QLabel#IconBubble {
-            background-color: #0f172a;
-            color: #ffffff;
-            border-radius: 14px;
-            padding: 10px 12px;
-            font-weight: 900;
-        }
-
-        QFrame#ProjectCard {
-            background-color: #ffffff;
-            border-radius: 18px;
-            border: 1px solid #e8eeff;
-        }
-
-        QFrame#ProjectCard:hover {
-            border: 1px solid #cfe0ff;
-        }
-
-        QLabel#ScreenshotThumb {
-            background-color: #f7f9ff;
-            border: 1px solid #e8eeff;
-            border-radius: 14px;
-        }
-
-        QLabel#ScreenshotThumb:hover {
-            border: 1px solid #2f6bff;
-        }
-
-        QListWidget, QTreeWidget, QLineEdit, QPlainTextEdit, QComboBox {
-            background-color: #ffffff;
-            border-radius: 14px;
-            border: 1px solid #e8eeff;
-            padding: 8px;
-        }
-
-        QLineEdit:focus, QPlainTextEdit:focus, QComboBox:focus {
-            border: 1px solid #2f6bff;
-            background-color: #ffffff;
-        }
-
-        QTreeWidget::item:selected, QListWidget::item:selected {
-            background-color: #eaf1ff;
-            color: #0f172a;
-        }
-
-        QHeaderView::section {
-            background-color: #f7f9ff;
-            color: #334155;
-            border: none;
-            padding: 6px 10px;
-        }
-    """
-
-
-def _dark_stylesheet() -> str:
-    return """
-        QMainWindow {
-            background-color: qlineargradient(
-                x1:0, y1:0, x2:1, y2:1,
-                stop:0 #0a1120, stop:1 #0b1630
-            );
-        }
-
-        #HeaderBar {
-            background-color: #0f172a;
-            border-radius: 16px;
-            border: 1px solid #243047;
-        }
-
-        QFrame#CardFrame {
-            background-color: #0f172a;
-            border-radius: 18px;
-            border: 1px solid #243047;
-        }
-
-        QFrame#InnerCard {
-            background-color: #101c33;
-            border-radius: 16px;
-            border: 1px solid #243047;
-        }
-
-        QLabel {
-            color: #e5e7eb;
-            font-size: 13px;
-        }
-
-        QLabel#PageTitle {
-            font-size: 20px;
-            font-weight: 800;
-            color: #e5e7eb;
-        }
-
-        QLabel#PageSubtitle {
-            color: #9aa7bd;
-        }
-
-        QPushButton {
-            background-color: #60a5fa;
-            color: #0b1220;
-            border-radius: 12px;
-            padding: 9px 14px;
-            border: none;
-            font-weight: 600;
-        }
-
-        QPushButton:hover {
-            background-color: #3b82f6;
-            color: #0b1220;
-        }
-
-        QPushButton#ThemeToggleButton {
-            background-color: #111b2e;
-            color: #e5e7eb;
-            border: 1px solid #243047;
-            font-weight: 600;
-            border-radius: 12px;
-        }
-
-        QPushButton#ThemeToggleButton:hover {
-            background-color: #162443;
-        }
-
-        QPushButton#NavButton {
-            background-color: transparent;
-            color: #cbd5e1;
-            border: 1px solid transparent;
-            padding: 8px 14px;
-            border-radius: 999px;
-            font-weight: 700;
-        }
-
-        QPushButton#NavButton:checked {
-            background-color: #111b2e;
-            border: 1px solid #243047;
-            color: #93c5fd;
-        }
-
-        QPushButton#NavButton:hover {
-            background-color: #0b1324;
-        }
-
-        QPushButton#GhostButton {
-            background-color: #0f172a;
-            color: #93c5fd;
-            border: 1px solid #243047;
-            border-radius: 12px;
-            padding: 9px 14px;
-            font-weight: 700;
-        }
-
-        QPushButton#GhostButton:hover {
-            background-color: #101c33;
-        }
-
-        QPushButton#SmallPrimary {
-            padding: 7px 12px;
-            border-radius: 10px;
-        }
-
-        QPushButton#SmallGhost {
-            background-color: #0f172a;
-            color: #93c5fd;
-            border: 1px solid #243047;
-            border-radius: 10px;
-            padding: 7px 12px;
-            font-weight: 700;
-        }
-
-        QPushButton#SmallGhost:hover {
-            background-color: #101c33;
-        }
-
-        QLabel#Chip {
-            background-color: #111b2e;
-            color: #93c5fd;
-            border: 1px solid #243047;
-            border-radius: 999px;
-            padding: 4px 10px;
-            font-weight: 800;
-            font-size: 11px;
-        }
-
-        QLabel#MutedText {
-            color: #9aa7bd;
-        }
-
-        QLabel#IconBubble {
-            background-color: #0b1324;
-            color: #e5e7eb;
-            border-radius: 14px;
-            padding: 10px 12px;
-            font-weight: 900;
-            border: 1px solid #243047;
-        }
-
-        QFrame#ProjectCard {
-            background-color: #0f172a;
-            border-radius: 18px;
-            border: 1px solid #243047;
-        }
-
-        QFrame#ProjectCard:hover {
-            border: 1px solid #37506f;
-        }
-
-        QLabel#ScreenshotThumb {
-            background-color: #0b1324;
-            border: 1px solid #243047;
-            border-radius: 14px;
-        }
-
-        QLabel#ScreenshotThumb:hover {
-            border: 1px solid #60a5fa;
-        }
-
-        QListWidget, QTreeWidget, QLineEdit, QPlainTextEdit, QComboBox {
-            background-color: #0b1324;
-            border-radius: 14px;
-            border: 1px solid #243047;
-            padding: 8px;
-            color: #e5e7eb;
-        }
-
-        QLineEdit:focus, QPlainTextEdit:focus, QComboBox:focus {
-            border: 1px solid #60a5fa;
-            background-color: #0f172a;
-        }
-
-        QTreeWidget::item:selected, QListWidget::item:selected {
-            background-color: #1e3a8a;
-            color: #e5e7eb;
-        }
-
-        QHeaderView::section {
-            background-color: #0b1324;
-            color: #cbd5e1;
-            border: none;
-            padding: 6px 10px;
-        }
-    """
 
 
 class FlowLayout(QLayout):
@@ -509,16 +138,16 @@ class HoverCardFrame(QFrame):
         super().__init__(parent)
         self._on_click = on_click
         self._shadow = QGraphicsDropShadowEffect(self)
-        self._shadow.setBlurRadius(16)
-        self._shadow.setOffset(QPointF(0, 8))
-        self._shadow.setColor(QColor(0, 0, 0, 90))
+        self._shadow.setBlurRadius(20)
+        self._shadow.setOffset(QPointF(0, 4))
+        self._shadow.setColor(QColor(148, 163, 184, 80)) # Slate-400 with opacity
         self.setGraphicsEffect(self._shadow)
         self._anim_blur = QPropertyAnimation(self._shadow, b"blurRadius", self)
-        self._anim_blur.setDuration(180)
-        self._anim_blur.setEasingCurve(QEasingCurve.OutCubic)
+        self._anim_blur.setDuration(150)
+        self._anim_blur.setEasingCurve(QEasingCurve.OutQuad)
         self._anim_offset = QPropertyAnimation(self._shadow, b"offset", self)
-        self._anim_offset.setDuration(180)
-        self._anim_offset.setEasingCurve(QEasingCurve.OutCubic)
+        self._anim_offset.setDuration(150)
+        self._anim_offset.setEasingCurve(QEasingCurve.OutQuad)
 
     def _animate_shadow(self, blur: float, offset_y: float) -> None:
         self._anim_blur.stop()
@@ -531,11 +160,11 @@ class HoverCardFrame(QFrame):
         self._anim_offset.start()
 
     def enterEvent(self, event) -> None:
-        self._animate_shadow(26, 12)
+        self._animate_shadow(30, 8)
         super().enterEvent(event)
 
     def leaveEvent(self, event) -> None:
-        self._animate_shadow(16, 8)
+        self._animate_shadow(20, 4)
         super().leaveEvent(event)
 
     def mousePressEvent(self, event) -> None:
@@ -553,115 +182,104 @@ class ProjectCard(QWidget):
         outer = HoverCardFrame(on_click=self._handle_open)
         outer.setObjectName("ProjectCard")
         outer.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
-        outer.setMinimumSize(320, 240)
-        outer.setMaximumSize(360, 260)
+        outer.setMinimumSize(300, 220)
+        outer.setMaximumSize(340, 240)
 
         outer_layout = QVBoxLayout(outer)
-        outer_layout.setContentsMargins(16, 16, 16, 16)
+        outer_layout.setContentsMargins(20, 20, 20, 20)
         outer_layout.setSpacing(12)
 
+        # Header: Icon + Chip
         top_row = QHBoxLayout()
-        icon = QLabel("AI")
-        icon.setObjectName("IconBubble")
-        top_row.addWidget(icon, 0, Qt.AlignLeft)
+        icon_label = QLabel("🚀") # Simple icon
+        icon_label.setStyleSheet("font-size: 24px;")
+        top_row.addWidget(icon_label, 0, Qt.AlignLeft)
         top_row.addStretch()
+        
         chip = QLabel("PROJECT")
-        chip.setObjectName("Chip")
+        chip.setObjectName("ChipPrimary")
         top_row.addWidget(chip, 0, Qt.AlignRight)
         outer_layout.addLayout(top_row)
 
+        # Title & Desc
         title = QLabel(project.name)
-        title.setObjectName("PageTitle")
+        title.setObjectName("CardTitle")
+        title.setWordWrap(True)
         outer_layout.addWidget(title)
 
-        desc = QLabel(project.description or "暂无描述")
+        desc_text = project.description or "暂无描述"
+        if len(desc_text) > 40:
+            desc_text = desc_text[:38] + "..."
+        desc = QLabel(desc_text)
         desc.setWordWrap(True)
-        desc.setObjectName("MutedText")
+        desc.setObjectName("CardDesc")
         outer_layout.addWidget(desc)
 
+        # Footer: Versions + Actions
+        outer_layout.addStretch()
+        
         stats_row = QHBoxLayout()
-        versions_chip = QLabel(f"版本：{versions_count}")
+        versions_chip = QLabel(f"{versions_count} 个版本")
         versions_chip.setObjectName("Chip")
-        stats_row.addWidget(versions_chip, 0, Qt.AlignLeft)
+        stats_row.addWidget(versions_chip)
         stats_row.addStretch()
+        
+        btn_open = QPushButton("进入")
+        btn_open.setObjectName("PrimaryButton")
+        btn_open.setCursor(Qt.PointingHandCursor)
+        btn_open.clicked.connect(self._handle_open)
+        stats_row.addWidget(btn_open)
+        
         outer_layout.addLayout(stats_row)
 
-        outer_layout.addStretch()
-
-        actions = QHBoxLayout()
-        btn_open = QPushButton("进入")
-        btn_open.setObjectName("SmallPrimary")
-        btn_open.clicked.connect(self._handle_open)
-        btn_new = QPushButton("新建版本")
-        btn_new.setObjectName("SmallGhost")
-        btn_new.clicked.connect(self._handle_new_version)
-        actions.addWidget(btn_open)
-        actions.addWidget(btn_new)
-        outer_layout.addLayout(actions)
-
         root = QVBoxLayout(self)
-        root.setContentsMargins(0, 0, 0, 0)
+        root.setContentsMargins(4, 4, 4, 4) # Margin for shadow
         root.addWidget(outer)
 
     def _handle_open(self) -> None:
         self._on_open(self._project)
 
-    def _handle_new_version(self) -> None:
-        self._on_open(self._project)
-
-
-class ScreenshotThumb(QLabel):
-    def __init__(self, resource: Resource, size: QSize) -> None:
-        super().__init__()
-        self._resource = resource
-        self.setObjectName("ScreenshotThumb")
-        self.setFixedSize(size)
-        self.setAlignment(Qt.AlignCenter)
-
-        local_path = QUrl(resource.uri).toLocalFile()
-        pixmap = QPixmap(local_path)
-        if pixmap.isNull():
-            self.setText("预览失败")
-        else:
-            scaled = pixmap.scaled(
-                size,
-                Qt.KeepAspectRatioByExpanding,
-                Qt.SmoothTransformation,
-            )
-            self.setPixmap(scaled)
-
-    def mousePressEvent(self, event) -> None:
-        QDesktopServices.openUrl(QUrl(self._resource.uri))
-        super().mousePressEvent(event)
-
-
 
 class NewProjectDialog(QDialog):
     def __init__(self, parent: QWidget) -> None:
         super().__init__(parent)
-        self.resize(560, 420)
+        self.setWindowTitle("新建项目")
+        self.resize(500, 380)
+        self.setWindowFlags(self.windowFlags() & ~Qt.WindowContextHelpButtonHint)
 
         layout = QVBoxLayout(self)
+        layout.setSpacing(16)
+        layout.setContentsMargins(24, 24, 24, 24)
 
-        layout.addWidget(QLabel("项目名称"))
+        layout.addWidget(QLabel("项目名称", objectName="SectionTitle"))
         self.name_edit = QLineEdit()
         self.name_edit.setPlaceholderText("例如：雅图仕 IDP 智能平台")
         layout.addWidget(self.name_edit)
 
-        layout.addWidget(QLabel("项目描述（可选）"))
+        layout.addWidget(QLabel("项目描述（可选）", objectName="SectionTitle"))
         self.desc_edit = QPlainTextEdit()
         self.desc_edit.setPlaceholderText("简要说明该项目的目标/范围/备注…")
-        self.desc_edit.setMinimumHeight(160)
+        self.desc_edit.setMinimumHeight(120)
         layout.addWidget(self.desc_edit)
 
-        buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
-        buttons.accepted.connect(self._on_accept)
-        buttons.rejected.connect(self.reject)
-        layout.addWidget(buttons)
+        buttons_layout = QHBoxLayout()
+        buttons_layout.addStretch()
+        
+        btn_cancel = QPushButton("取消")
+        btn_cancel.setObjectName("GhostButton")
+        btn_cancel.clicked.connect(self.reject)
+        
+        btn_ok = QPushButton("创建项目")
+        btn_ok.setObjectName("PrimaryButton")
+        btn_ok.clicked.connect(self._on_accept)
+        
+        buttons_layout.addWidget(btn_cancel)
+        buttons_layout.addWidget(btn_ok)
+        layout.addLayout(buttons_layout)
 
     def _on_accept(self) -> None:
         if not self.name_edit.text().strip():
-            QMessageBox.information(self, "提示", "项目名称不能为空。")
+            QMessageBox.warning(self, "提示", "项目名称不能为空。")
             return
         self.accept()
 
@@ -675,29 +293,42 @@ class NewVersionDialog(QDialog):
     def __init__(self, parent: QWidget, title: str) -> None:
         super().__init__(parent)
         self.setWindowTitle(title)
-        self.resize(560, 420)
+        self.resize(500, 400)
+        self.setWindowFlags(self.windowFlags() & ~Qt.WindowContextHelpButtonHint)
 
         layout = QVBoxLayout(self)
+        layout.setSpacing(16)
+        layout.setContentsMargins(24, 24, 24, 24)
 
-        layout.addWidget(QLabel("版本标题"))
+        layout.addWidget(QLabel("版本标题", objectName="SectionTitle"))
         self.title_edit = QLineEdit()
         self.title_edit.setPlaceholderText("例如：v1.0 / 登录页优化 / 方案B")
         layout.addWidget(self.title_edit)
 
-        layout.addWidget(QLabel("备注（可选）"))
+        layout.addWidget(QLabel("备注（可选）", objectName="SectionTitle"))
         self.notes_edit = QPlainTextEdit()
         self.notes_edit.setPlaceholderText("可以记录实现细节、风险点、回滚方案等…")
-        self.notes_edit.setMinimumHeight(180)
+        self.notes_edit.setMinimumHeight(140)
         layout.addWidget(self.notes_edit)
 
-        buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
-        buttons.accepted.connect(self._on_accept)
-        buttons.rejected.connect(self.reject)
-        layout.addWidget(buttons)
+        buttons_layout = QHBoxLayout()
+        buttons_layout.addStretch()
+        
+        btn_cancel = QPushButton("取消")
+        btn_cancel.setObjectName("GhostButton")
+        btn_cancel.clicked.connect(self.reject)
+        
+        btn_ok = QPushButton("确定")
+        btn_ok.setObjectName("PrimaryButton")
+        btn_ok.clicked.connect(self._on_accept)
+        
+        buttons_layout.addWidget(btn_cancel)
+        buttons_layout.addWidget(btn_ok)
+        layout.addLayout(buttons_layout)
 
     def _on_accept(self) -> None:
         if not self.title_edit.text().strip():
-            QMessageBox.information(self, "提示", "版本标题不能为空。")
+            QMessageBox.warning(self, "提示", "版本标题不能为空。")
             return
         self.accept()
 
@@ -711,22 +342,36 @@ class UrlInputDialog(QDialog):
     def __init__(self, parent: QWidget) -> None:
         super().__init__(parent)
         self.setWindowTitle("添加 URL 资源")
-        self.resize(560, 220)
+        self.resize(400, 180)
+        self.setWindowFlags(self.windowFlags() & ~Qt.WindowContextHelpButtonHint)
 
         layout = QVBoxLayout(self)
-        layout.addWidget(QLabel("URL"))
+        layout.setSpacing(16)
+        layout.setContentsMargins(24, 24, 24, 24)
+
+        layout.addWidget(QLabel("URL 地址", objectName="SectionTitle"))
         self.url_edit = QLineEdit()
-        self.url_edit.setPlaceholderText("https://...")
+        self.url_edit.setPlaceholderText("https://example.com/...")
         layout.addWidget(self.url_edit)
 
-        buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
-        buttons.accepted.connect(self._on_accept)
-        buttons.rejected.connect(self.reject)
-        layout.addWidget(buttons)
+        buttons_layout = QHBoxLayout()
+        buttons_layout.addStretch()
+        
+        btn_cancel = QPushButton("取消")
+        btn_cancel.setObjectName("GhostButton")
+        btn_cancel.clicked.connect(self.reject)
+        
+        btn_ok = QPushButton("添加")
+        btn_ok.setObjectName("PrimaryButton")
+        btn_ok.clicked.connect(self._on_accept)
+        
+        buttons_layout.addWidget(btn_cancel)
+        buttons_layout.addWidget(btn_ok)
+        layout.addLayout(buttons_layout)
 
     def _on_accept(self) -> None:
         if not self.url_edit.text().strip():
-            QMessageBox.information(self, "提示", "URL 不能为空。")
+            QMessageBox.warning(self, "提示", "URL 不能为空。")
             return
         self.accept()
 
@@ -746,81 +391,74 @@ class CompareVersionsDialog(QDialog):
         resources_b: list[Resource],
     ) -> None:
         super().__init__(parent)
-        self.setWindowTitle(f"对比版本：{version_a.title}  ↔  {version_b.title}")
-        self.resize(800, 500)
+        self.setWindowTitle(f"对比版本")
+        self.resize(900, 600)
+        self.setWindowFlags(self.windowFlags() & ~Qt.WindowContextHelpButtonHint)
 
         layout = QVBoxLayout(self)
+        layout.setSpacing(20)
+        layout.setContentsMargins(24, 24, 24, 24)
 
-        meta_a = _parse_metadata(version_a.metadata_json)
-        meta_b = _parse_metadata(version_b.metadata_json)
+        # Header Info
+        info_frame = QFrame()
+        info_frame.setObjectName("CardFrame")
+        info_layout = QHBoxLayout(info_frame)
+        
+        def create_v_info(v: Version):
+            w = QWidget()
+            l = QVBoxLayout(w)
+            l.setContentsMargins(0,0,0,0)
+            t = QLabel(v.title)
+            t.setStyleSheet("font-weight: bold; font-size: 16px;")
+            d = QLabel(f"{v.created_at}")
+            d.setObjectName("MutedText")
+            l.addWidget(t)
+            l.addWidget(d)
+            return w
 
-        def format_version_info(v: Version, meta: dict[str, Any]) -> str:
-            lines = [
-                f"标题：{v.title}",
-                f"时间：{v.created_at}",
-            ]
-            if v.notes:
-                lines.append(f"备注：{v.notes}")
-            change = meta.get("change_summary")
-            if change:
-                lines.append(f"改动说明：{change}")
-            module = meta.get("module")
-            if module:
-                lines.append(f"模块：{module}")
-            tags = meta.get("tags") or []
-            if isinstance(tags, list) and tags:
-                lines.append(f"标签：{', '.join(tags)}")
-            return "\n".join(lines)
+        info_layout.addWidget(create_v_info(version_a))
+        info_layout.addWidget(QLabel("↔", styleSheet="font-size: 24px; color: #94a3b8;"))
+        info_layout.addWidget(create_v_info(version_b))
+        layout.addWidget(info_frame)
 
-        text = (
-            "A 版本：\n"
-            + format_version_info(version_a, meta_a)
-            + "\n\nB 版本：\n"
-            + format_version_info(version_b, meta_b)
-        )
-        info_label = QLabel(text)
-        info_label.setWordWrap(True)
-        layout.addWidget(info_label)
-
+        # Splitter
         splitter = QSplitter(Qt.Horizontal)
 
-        from_left = QWidget()
-        from_left_layout = QVBoxLayout(from_left)
-        from_left_layout.addWidget(QLabel("仅在 A 中的资源"))
-        self.list_only_a = QListWidget()
-        from_left_layout.addWidget(self.list_only_a)
+        def create_list_section(title, color):
+            w = QWidget()
+            l = QVBoxLayout(w)
+            l.setContentsMargins(0,0,0,0)
+            lbl = QLabel(title)
+            lbl.setStyleSheet(f"color: {color}; font-weight: 600; margin-bottom: 8px;")
+            lst = QListWidget()
+            l.addWidget(lbl)
+            l.addWidget(lst)
+            return w, lst
 
-        middle = QWidget()
-        middle_layout = QVBoxLayout(middle)
-        middle_layout.addWidget(QLabel("A 与 B 中都存在的资源"))
-        self.list_both = QListWidget()
-        middle_layout.addWidget(self.list_both)
+        left_w, self.list_only_a = create_list_section("仅在版本 A", "#ef4444") # Red-500
+        mid_w, self.list_both = create_list_section("共有资源", "#3b82f6") # Blue-500
+        right_w, self.list_only_b = create_list_section("仅在版本 B", "#10b981") # Emerald-500
 
-        right = QWidget()
-        right_layout = QVBoxLayout(right)
-        right_layout.addWidget(QLabel("仅在 B 中的资源"))
-        self.list_only_b = QListWidget()
-        right_layout.addWidget(self.list_only_b)
-
-        splitter.addWidget(from_left)
-        splitter.addWidget(middle)
-        splitter.addWidget(right)
+        splitter.addWidget(left_w)
+        splitter.addWidget(mid_w)
+        splitter.addWidget(right_w)
         splitter.setStretchFactor(0, 1)
         splitter.setStretchFactor(1, 1)
         splitter.setStretchFactor(2, 1)
 
-        layout.addWidget(splitter)
+        layout.addWidget(splitter, 1)
 
-        buttons = QDialogButtonBox(QDialogButtonBox.Ok)
-        buttons.accepted.connect(self.accept)
-        layout.addWidget(buttons)
+        # Footer
+        btn_close = QPushButton("关闭")
+        btn_close.setObjectName("GhostButton")
+        btn_close.clicked.connect(self.accept)
+        layout.addWidget(btn_close, 0, Qt.AlignRight)
 
         self._populate_lists(resources_a, resources_b)
 
     def _populate_lists(
         self, resources_a: list[Resource], resources_b: list[Resource]
     ) -> None:
-        # 使用 (kind, display_name) 作为粗略 key
         def build_map(rs: list[Resource]) -> dict[tuple[str, str], Resource]:
             return {(r.kind, r.display_name): r for r in rs}
 
@@ -852,17 +490,16 @@ class MainWindow(QMainWindow):
 
     def __init__(self) -> None:
         super().__init__()
-        self.setWindowTitle("Anti-Hallucination - 本地 AI 版本管理器")
+        self.setWindowTitle("Anti-Hallucination")
 
         self._current_project: Optional[Project] = None
         self._current_version: Optional[Version] = None
         self._versions_by_id: dict[int, Version] = {}
         self._resource_mode: str = "current"  # "current" or "branch"
-        self._theme: str = self._load_theme()
 
+        self._apply_styles()
         self._build_ui()
         self._fit_to_screen()
-        self._apply_styles()
         self._load_projects()
 
     def _fit_to_screen(self) -> None:
@@ -871,94 +508,95 @@ class MainWindow(QMainWindow):
             return
         screen = app.primaryScreen()
         if screen is None:
-            self.resize(1200, 700)
+            self.resize(1280, 800)
             return
         geo = screen.availableGeometry()
-        width = min(1200, int(geo.width() * 0.95))
-        height = min(700, int(geo.height() * 0.9))
-        self.resize(max(980, width), max(620, height))
+        width = min(1366, int(geo.width() * 0.95))
+        height = min(820, int(geo.height() * 0.9))
+        self.resize(max(1024, width), max(700, height))
 
     def _apply_styles(self) -> None:
         app = QApplication.instance()
         if app is None:
             return
-        qss = _dark_stylesheet() if self._theme == "dark" else _light_stylesheet()
-        app.setStyleSheet(qss)
-        self._sync_theme_button()
-
-    def _load_theme(self) -> str:
-        from PySide6.QtCore import QSettings
-
-        settings = QSettings("AntiHallucination", "AntiHallucination")
-        theme = settings.value("ui/theme", "light")
-        return theme if theme in ("light", "dark") else "light"
-
-    def _save_theme(self) -> None:
-        from PySide6.QtCore import QSettings
-
-        settings = QSettings("AntiHallucination", "AntiHallucination")
-        settings.setValue("ui/theme", self._theme)
-
-    def _toggle_theme(self) -> None:
-        self._theme = "dark" if self._theme != "dark" else "light"
-        self._save_theme()
-        self._apply_styles()
-
-    def _sync_theme_button(self) -> None:
-        if not hasattr(self, "btn_theme_toggle"):
-            return
-        self.btn_theme_toggle.setText("切换明亮" if self._theme == "dark" else "切换暗黑")
+        app.setStyleSheet(get_modern_stylesheet())
 
     # UI 搭建
     def _build_ui(self) -> None:
         root_widget = QWidget()
         root_layout = QVBoxLayout(root_widget)
-        root_layout.setContentsMargins(16, 16, 16, 16)
-        root_layout.setSpacing(12)
+        root_layout.setContentsMargins(0, 0, 0, 0)
+        root_layout.setSpacing(0)
         self.setCentralWidget(root_widget)
 
-        header = QWidget()
+        # 1. Header Bar
+        header = QFrame()
         header.setObjectName("HeaderBar")
+        header.setFixedHeight(64)
         header_layout = QHBoxLayout(header)
-        header_layout.setContentsMargins(12, 8, 12, 8)
+        header_layout.setContentsMargins(24, 0, 24, 0)
+        header_layout.setSpacing(16)
 
+        # Logo / Title
+        logo_label = QLabel("🧬") # Icon
+        logo_label.setStyleSheet("font-size: 24px;")
         self.app_title_label = QLabel("Anti-Hallucination")
-        self.app_subtitle_label = QLabel("本地 AI 版本管理器 / Web 化卡片风格")
-        title_box = QVBoxLayout()
-        title_box.addWidget(self.app_title_label)
-        title_box.addWidget(self.app_subtitle_label)
-
-        header_layout.addLayout(title_box)
+        self.app_title_label.setObjectName("AppTitle")
+        
+        header_layout.addWidget(logo_label)
+        header_layout.addWidget(self.app_title_label)
+        
+        # Subtitle / Breadcrumb area
+        self.current_project_label = QLabel("")
+        self.current_project_label.setObjectName("MutedText")
+        header_layout.addWidget(self.current_project_label)
+        
         header_layout.addStretch()
 
-        self.current_project_label = QLabel("未选择项目")
-        self.current_project_label.setObjectName("MutedText")
-        self.btn_theme_toggle = QPushButton("")
-        self.btn_theme_toggle.setObjectName("ThemeToggleButton")
-        self.btn_theme_toggle.clicked.connect(self._toggle_theme)
-        header_layout.addWidget(self.btn_theme_toggle)
-        header_layout.addWidget(self.current_project_label)
+        # User / Actions area
+        btn_home = QPushButton("首页")
+        btn_home.setObjectName("GhostButton")
+        btn_home.setCursor(Qt.PointingHandCursor)
+        btn_home.clicked.connect(self._show_dashboard)
+        header_layout.addWidget(btn_home)
 
         root_layout.addWidget(header)
-        splitter = QSplitter(Qt.Horizontal)
-        splitter.setChildrenCollapsible(False)
-        root_layout.addWidget(splitter, 1)
 
-        self.left_panel = self._build_dashboard_page()
-        self.right_panel = self._build_project_page()
+        # 2. Main Content Area (Stacked or Splitter)
+        # We use a simple stacked approach logic: if _current_project is None -> Dashboard, else -> Project Page
+        self.content_area = QWidget()
+        self.content_layout = QVBoxLayout(self.content_area)
+        self.content_layout.setContentsMargins(24, 24, 24, 24)
+        root_layout.addWidget(self.content_area, 1)
 
-        splitter.addWidget(self.left_panel)
-        splitter.addWidget(self.right_panel)
-        splitter.setStretchFactor(0, 2)
-        splitter.setStretchFactor(1, 3)
+        self.dashboard_page = self._build_dashboard_page()
+        self.project_page = self._build_project_page()
+        
+        self.content_layout.addWidget(self.dashboard_page)
+        self.content_layout.addWidget(self.project_page)
+        
+        # Default view
+        self._show_dashboard()
+
+    def _show_dashboard(self) -> None:
+        self.dashboard_page.setVisible(True)
+        self.project_page.setVisible(False)
+        self.current_project_label.setText("")
+        self._current_project = None
+        self._load_projects()
+
+    def _show_project_page(self) -> None:
+        self.dashboard_page.setVisible(False)
+        self.project_page.setVisible(True)
 
     def _build_dashboard_page(self) -> QWidget:
         page = QFrame()
-        page.setObjectName("CardFrame")
+        page.setObjectName("DashboardPage")
         layout = QVBoxLayout(page)
-        layout.setContentsMargins(18, 18, 18, 18)
-        layout.setSpacing(14)
+        layout.setContentsMargins(32, 32, 32, 32)
+        layout.setSpacing(24)
 
+        # Dashboard Header
         head = QHBoxLayout()
         title_box = QVBoxLayout()
         title = QLabel("项目库")
@@ -968,239 +606,267 @@ class MainWindow(QMainWindow):
         title_box.addWidget(title)
         title_box.addWidget(subtitle)
         head.addLayout(title_box)
+        
         head.addStretch()
-        self.dashboard_stat_chip = QLabel("0 项目")
+        
+        self.dashboard_stat_chip = QLabel("0 Projects")
         self.dashboard_stat_chip.setObjectName("Chip")
         head.addWidget(self.dashboard_stat_chip)
         layout.addLayout(head)
 
+        # Toolbar
         toolbar = QHBoxLayout()
         self.project_filter_edit = QLineEdit()
-        self.project_filter_edit.setPlaceholderText("搜索项目…")
+        self.project_filter_edit.setPlaceholderText("🔍 搜索项目...")
+        self.project_filter_edit.setFixedWidth(300)
         self.project_filter_edit.textChanged.connect(self._apply_project_filter)
-        btn_new_project = QPushButton("新建项目")
-        btn_new_project.setObjectName("GhostButton")
+        
+        btn_new_project = QPushButton("+ 新建项目")
+        btn_new_project.setObjectName("PrimaryButton")
+        btn_new_project.setCursor(Qt.PointingHandCursor)
         btn_new_project.clicked.connect(self._on_new_project_clicked)
-        toolbar.addWidget(self.project_filter_edit, 1)
-        toolbar.addWidget(btn_new_project, 0)
+        
+        toolbar.addWidget(self.project_filter_edit)
+        toolbar.addStretch()
+        toolbar.addWidget(btn_new_project)
         layout.addLayout(toolbar)
 
+        # Project Grid
         self.project_scroll = QScrollArea()
         self.project_scroll.setWidgetResizable(True)
         self.project_scroll.setFrameShape(QFrame.NoFrame)
+        self.project_scroll.setStyleSheet("background: transparent;")
+        
         container = QWidget()
-        self.project_flow = FlowLayout(container, spacing=16)
+        container.setStyleSheet("background: transparent;")
+        self.project_flow = FlowLayout(container, spacing=24)
         container.setLayout(self.project_flow)
         self.project_scroll.setWidget(container)
+        
         layout.addWidget(self.project_scroll, 1)
 
         return page
 
     def _build_project_page(self) -> QWidget:
-        page = QFrame()
-        page.setObjectName("CardFrame")
-        layout = QVBoxLayout(page)
-        layout.setContentsMargins(18, 18, 18, 18)
-        layout.setSpacing(14)
+        page = QWidget()
+        # No frame for page itself, using splitters
+        layout = QHBoxLayout(page)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(24)
 
-        top = QHBoxLayout()
-        self.project_page_title = QLabel("未选择项目")
-        self.project_page_title.setObjectName("PageTitle")
-        top.addWidget(self.project_page_title)
-        top.addStretch()
-
-        self.btn_new_root_version = QPushButton("创建根版本")
-        self.btn_new_root_version.setObjectName("SmallGhost")
-        self.btn_new_root_version.clicked.connect(self._on_new_root_version_clicked)
-        self.btn_new_child_version = QPushButton("从当前版本分叉")
-        self.btn_new_child_version.setObjectName("SmallGhost")
-        self.btn_new_child_version.clicked.connect(self._on_new_child_version_clicked)
-        self.btn_compare_versions = QPushButton("对比选中两个版本")
-        self.btn_compare_versions.setObjectName("SmallGhost")
-        self.btn_compare_versions.clicked.connect(self._on_compare_versions_clicked)
-        top.addWidget(self.btn_new_root_version)
-        top.addWidget(self.btn_new_child_version)
-        top.addWidget(self.btn_compare_versions)
-        layout.addLayout(top)
-
-        body_scroll = QScrollArea()
-        body_scroll.setWidgetResizable(True)
-        body_scroll.setFrameShape(QFrame.NoFrame)
-        layout.addWidget(body_scroll, 1)
-
-        body_container = QWidget()
-        body = QHBoxLayout(body_container)
-        body.setSpacing(14)
-        body_scroll.setWidget(body_container)
-
-        left = QFrame()
-        left.setObjectName("InnerCard")
-        left_layout = QVBoxLayout(left)
+        # Left Panel: Version Tree
+        left_panel = QFrame()
+        left_panel.setObjectName("CardFrame")
+        left_layout = QVBoxLayout(left_panel)
         left_layout.setContentsMargins(16, 16, 16, 16)
-        left_layout.setSpacing(10)
+        left_layout.setSpacing(12)
 
-        left_head = QHBoxLayout()
-        left_head.addWidget(QLabel("版本树"))
-        left_head.addStretch()
-        body.addWidget(left, 2)
+        left_header = QHBoxLayout()
+        left_title = QLabel("版本树")
+        left_title.setObjectName("SectionTitle")
+        left_header.addWidget(left_title)
+        left_header.addStretch()
+        
+        # Actions for tree
+        btn_root = QPushButton("根版本")
+        btn_root.setObjectName("GhostButton")
+        btn_root.setToolTip("创建新的根版本")
+        btn_root.clicked.connect(self._on_new_root_version_clicked)
+        
+        btn_fork = QPushButton("分叉")
+        btn_fork.setObjectName("GhostButton")
+        btn_fork.setToolTip("基于当前版本创建子版本")
+        btn_fork.clicked.connect(self._on_new_child_version_clicked)
+        
+        left_header.addWidget(btn_root)
+        left_header.addWidget(btn_fork)
+        left_layout.addLayout(left_header)
 
         self.version_tree = QTreeWidget()
-        self.version_tree.setHeaderLabels(["版本 / 时间"])
+        self.version_tree.setHeaderHidden(True)
         self.version_tree.setSelectionMode(QTreeWidget.ExtendedSelection)
         self.version_tree.itemSelectionChanged.connect(self._on_version_selected)
         self.version_tree.setContextMenuPolicy(Qt.CustomContextMenu)
         self.version_tree.customContextMenuRequested.connect(self._on_version_context_menu)
-        self.version_tree.setMinimumHeight(0)
-        self.version_tree.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
-        left_layout.addLayout(left_head)
+        self.version_tree.setIndentation(20)
         left_layout.addWidget(self.version_tree, 1)
+        
+        btn_compare = QPushButton("对比选中版本")
+        btn_compare.setObjectName("SecondaryButton")
+        btn_compare.clicked.connect(self._on_compare_versions_clicked)
+        left_layout.addWidget(btn_compare)
 
-        right = QVBoxLayout()
-        right.setSpacing(14)
-        body.addLayout(right, 3)
+        # Right Panel: Details & Resources
+        right_scroll = QScrollArea()
+        right_scroll.setWidgetResizable(True)
+        right_scroll.setFrameShape(QFrame.NoFrame)
+        right_scroll.setStyleSheet("background: transparent;")
+        
+        right_container = QWidget()
+        right_container.setStyleSheet("background: transparent;")
+        right_layout = QVBoxLayout(right_container)
+        right_layout.setContentsMargins(0, 0, 8, 0) # Right padding for scrollbar
+        right_layout.setSpacing(20)
+        right_scroll.setWidget(right_container)
 
-        version_frame = QFrame()
-        version_frame.setObjectName("InnerCard")
-        v_layout = QVBoxLayout(version_frame)
-        v_layout.setContentsMargins(16, 16, 16, 16)
-        v_layout.setSpacing(10)
+        # 1. Version Info Card
+        info_card = QFrame()
+        info_card.setObjectName("CardFrame")
+        ic_layout = QVBoxLayout(info_card)
+        ic_layout.setContentsMargins(20, 20, 20, 20)
+        ic_layout.setSpacing(12)
 
-        v_title_row = QHBoxLayout()
-        v_title_row.addWidget(QLabel("版本详情"))
-        v_title_row.addStretch()
-        self.btn_save_version_details = QPushButton("保存")
-        self.btn_save_version_details.setObjectName("SmallPrimary")
-        self.btn_save_version_details.clicked.connect(self._on_save_version_details_clicked)
-        v_title_row.addWidget(self.btn_save_version_details)
-        v_layout.addLayout(v_title_row)
-
+        ic_header = QHBoxLayout()
         self.version_title_label = QLabel("未选择版本")
+        self.version_title_label.setObjectName("PageTitle")
+        ic_header.addWidget(self.version_title_label)
+        ic_header.addStretch()
+        
+        self.btn_save_version_details = QPushButton("保存修改")
+        self.btn_save_version_details.setObjectName("PrimaryButton")
+        self.btn_save_version_details.clicked.connect(self._on_save_version_details_clicked)
+        ic_header.addWidget(self.btn_save_version_details)
+        ic_layout.addLayout(ic_header)
+        
         self.version_time_label = QLabel("")
         self.version_time_label.setObjectName("MutedText")
-        self.version_path_label = QLabel("")
-        self.version_path_label.setObjectName("MutedText")
+        ic_layout.addWidget(self.version_time_label)
+
+        # Form
+        form_layout = QVBoxLayout()
+        form_layout.setSpacing(8)
+        
+        form_layout.addWidget(QLabel("备注", objectName="SectionTitle"))
         self.version_notes_edit = QPlainTextEdit()
-        self.version_notes_edit.setPlaceholderText("备注（可选）")
-        self.version_notes_edit.setMinimumHeight(0)
-        self.version_notes_edit.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
-
-        v_layout.addWidget(self.version_title_label)
-        v_layout.addWidget(self.version_time_label)
-        v_layout.addWidget(self.version_path_label)
-        v_layout.addWidget(self.version_notes_edit, 1)
-        right.addWidget(version_frame, 2)
-
-        meta_frame = QFrame()
-        meta_frame.setObjectName("InnerCard")
-        m_layout = QVBoxLayout(meta_frame)
-        m_layout.setContentsMargins(16, 16, 16, 16)
-        m_layout.setSpacing(10)
-
-        m_layout.addWidget(QLabel("改动说明"))
+        self.version_notes_edit.setPlaceholderText("添加备注...")
+        self.version_notes_edit.setMinimumHeight(80)
+        form_layout.addWidget(self.version_notes_edit)
+        
+        form_layout.addWidget(QLabel("改动说明", objectName="SectionTitle"))
         self.change_edit = QPlainTextEdit()
-        self.change_edit.setPlaceholderText("这次版本主要改了什么？（可选）")
-        self.change_edit.setMinimumHeight(0)
-        self.change_edit.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
-        m_layout.addWidget(self.change_edit)
-
-        row1 = QHBoxLayout()
-        row1.addWidget(QLabel("主要模块"))
+        self.change_edit.setPlaceholderText("本次迭代的主要改动...")
+        self.change_edit.setMinimumHeight(60)
+        form_layout.addWidget(self.change_edit)
+        
+        meta_row = QHBoxLayout()
+        meta_row.addWidget(QLabel("模块:"))
         self.module_edit = QLineEdit()
-        self.module_edit.setPlaceholderText("例如：首页 / 登录页 / 详情页（可选）")
-        row1.addWidget(self.module_edit, 1)
-        m_layout.addLayout(row1)
-
-        row2 = QHBoxLayout()
-        row2.addWidget(QLabel("标签"))
+        self.module_edit.setPlaceholderText("首页 / 登录...")
+        meta_row.addWidget(self.module_edit)
+        
+        meta_row.addWidget(QLabel("标签:"))
         self.tags_edit = QLineEdit()
-        self.tags_edit.setPlaceholderText("逗号分隔，例如：布局A, 深色")
-        row2.addWidget(self.tags_edit, 1)
-        m_layout.addLayout(row2)
+        self.tags_edit.setPlaceholderText("TagA, TagB...")
+        meta_row.addWidget(self.tags_edit)
+        
+        form_layout.addLayout(meta_row)
+        ic_layout.addLayout(form_layout)
+        
+        right_layout.addWidget(info_card)
 
-        right.addWidget(meta_frame, 2)
-
-        screenshots_frame = QFrame()
-        screenshots_frame.setObjectName("InnerCard")
-        s_layout = QVBoxLayout(screenshots_frame)
-        s_layout.setContentsMargins(16, 16, 16, 16)
-        s_layout.setSpacing(10)
-
-        s_head = QHBoxLayout()
-        s_head.addWidget(QLabel("截图"))
-        s_head.addStretch()
-        self.btn_add_screenshot = QPushButton("添加截图")
-        self.btn_add_screenshot.setObjectName("SmallGhost")
-        self.btn_add_screenshot.clicked.connect(self._on_add_screenshot_clicked)
-        s_head.addWidget(self.btn_add_screenshot)
-        s_layout.addLayout(s_head)
-
+        # 2. Screenshots & Resources
+        row_2 = QHBoxLayout()
+        row_2.setSpacing(20)
+        
+        # Screenshots
+        ss_card = QFrame()
+        ss_card.setObjectName("CardFrame")
+        ss_layout = QVBoxLayout(ss_card)
+        ss_layout.setContentsMargins(16, 16, 16, 16)
+        ss_head = QHBoxLayout()
+        ss_head.addWidget(QLabel("截图", objectName="SectionTitle"))
+        ss_head.addStretch()
+        btn_add_ss = QPushButton("+")
+        btn_add_ss.setObjectName("GhostButton")
+        btn_add_ss.setFixedSize(32, 32)
+        btn_add_ss.clicked.connect(self._on_add_screenshot_clicked)
+        ss_head.addWidget(btn_add_ss)
+        ss_layout.addLayout(ss_head)
+        
         self.screenshot_list = QListWidget()
         self.screenshot_list.setViewMode(QListView.IconMode)
         self.screenshot_list.setFlow(QListView.LeftToRight)
         self.screenshot_list.setWrapping(False)
-        self.screenshot_list.setResizeMode(QListView.Adjust)
-        self.screenshot_list.setMovement(QListView.Static)
-        self.screenshot_list.setIconSize(QSize(180, 112))
-        self.screenshot_list.setSpacing(12)
-        self.screenshot_list.setHorizontalScrollBarPolicy(Qt.ScrollBarAsNeeded)
-        self.screenshot_list.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        self.screenshot_list.setFixedHeight(156)
+        self.screenshot_list.setIconSize(QSize(160, 100))
+        self.screenshot_list.setSpacing(8)
+        self.screenshot_list.setFixedHeight(140)
+        self.screenshot_list.setStyleSheet("border: none;")
         self.screenshot_list.itemDoubleClicked.connect(self._on_screenshot_item_activated)
-        s_layout.addWidget(self.screenshot_list, 1)
-
-        right.addWidget(screenshots_frame, 1)
-
-        bottom_row = QHBoxLayout()
-        bottom_row.setSpacing(14)
-        right.addLayout(bottom_row, 2)
-
-        timeline_frame = QFrame()
-        timeline_frame.setObjectName("InnerCard")
-        t_layout = QVBoxLayout(timeline_frame)
-        t_layout.setContentsMargins(16, 16, 16, 16)
-        t_layout.setSpacing(10)
-        t_layout.addWidget(QLabel("分支时间线"))
-        self.timeline_list = QListWidget()
-        self.timeline_list.setMinimumHeight(0)
-        self.timeline_list.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
-        t_layout.addWidget(self.timeline_list, 1)
-        bottom_row.addWidget(timeline_frame, 1)
-
-        resources_frame = QFrame()
-        resources_frame.setObjectName("InnerCard")
-        r_layout = QVBoxLayout(resources_frame)
-        r_layout.setContentsMargins(16, 16, 16, 16)
-        r_layout.setSpacing(10)
-
-        r_head = QHBoxLayout()
-        r_head.addWidget(QLabel("资源"))
-        r_head.addStretch()
+        ss_layout.addWidget(self.screenshot_list)
+        
+        row_2.addWidget(ss_card, 1) # Flex 1
+        
+        # Resources
+        res_card = QFrame()
+        res_card.setObjectName("CardFrame")
+        res_layout = QVBoxLayout(res_card)
+        res_layout.setContentsMargins(16, 16, 16, 16)
+        
+        res_head = QHBoxLayout()
+        res_head.addWidget(QLabel("资源文件", objectName="SectionTitle"))
+        res_head.addStretch()
+        
         self.resource_mode_combo = QComboBox()
-        self.resource_mode_combo.addItem("仅当前版本", userData="current")
+        self.resource_mode_combo.addItem("当前版本", userData="current")
         self.resource_mode_combo.addItem("整条分支", userData="branch")
         self.resource_mode_combo.currentIndexChanged.connect(self._on_resource_mode_changed)
-        r_head.addWidget(self.resource_mode_combo)
-        r_layout.addLayout(r_head)
-
-        r_buttons = QHBoxLayout()
-        btn_add_file = QPushButton("导入文件")
-        btn_add_file.setObjectName("SmallGhost")
-        btn_add_file.clicked.connect(self._on_add_file_resource_clicked)
-        btn_add_url = QPushButton("添加 URL")
-        btn_add_url.setObjectName("SmallGhost")
-        btn_add_url.clicked.connect(self._on_add_url_resource_clicked)
-        r_buttons.addWidget(btn_add_file)
-        r_buttons.addWidget(btn_add_url)
-        r_layout.addLayout(r_buttons)
-
+        res_head.addWidget(self.resource_mode_combo)
+        
+        btn_add_res = QPushButton("+")
+        btn_add_res.setObjectName("GhostButton")
+        btn_add_res.setFixedSize(32, 32)
+        # Menu for add resource
+        self.btn_add_res = btn_add_res
+        self.btn_add_res.clicked.connect(self._show_add_resource_menu)
+        
+        res_head.addWidget(btn_add_res)
+        res_layout.addLayout(res_head)
+        
         self.resource_list = QListWidget()
+        self.resource_list.setStyleSheet("border: none;")
         self.resource_list.itemDoubleClicked.connect(self._on_resource_activated)
-        self.resource_list.setMinimumHeight(0)
-        self.resource_list.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
-        r_layout.addWidget(self.resource_list, 1)
-        bottom_row.addWidget(resources_frame, 1)
+        res_layout.addWidget(self.resource_list)
+        
+        row_2.addWidget(res_card, 1) # Flex 1
+        
+        right_layout.addLayout(row_2)
 
+        # 3. Timeline (Optional, maybe at bottom)
+        timeline_card = QFrame()
+        timeline_card.setObjectName("CardFrame")
+        t_layout = QVBoxLayout(timeline_card)
+        t_layout.setContentsMargins(16, 16, 16, 16)
+        t_layout.addWidget(QLabel("分支演进", objectName="SectionTitle"))
+        self.timeline_list = QListWidget()
+        self.timeline_list.setStyleSheet("border: none;")
+        self.timeline_list.setFixedHeight(100)
+        t_layout.addWidget(self.timeline_list)
+        right_layout.addWidget(timeline_card)
+
+        # Add to splitter
+        splitter = QSplitter(Qt.Horizontal)
+        splitter.addWidget(left_panel)
+        splitter.addWidget(right_scroll)
+        splitter.setStretchFactor(0, 3)
+        splitter.setStretchFactor(1, 7)
+        splitter.setCollapsible(0, False)
+        
+        layout.addWidget(splitter)
         return page
+
+    def _show_add_resource_menu(self) -> None:
+        menu = QMenu(self)
+        act_file = menu.addAction("导入文件")
+        act_url = menu.addAction("添加 URL")
+        
+        # Show menu at button position
+        pos = self.btn_add_res.mapToGlobal(QPoint(0, self.btn_add_res.height()))
+        action = menu.exec_(pos)
+        
+        if action == act_file:
+            self._on_add_file_resource_clicked()
+        elif action == act_url:
+            self._on_add_url_resource_clicked()
 
     # 数据加载
     def _load_projects(self) -> None:
@@ -1209,13 +875,7 @@ class MainWindow(QMainWindow):
         total_count = len(projects)
         filtered_count = 0
 
-        while self.project_flow.count():
-            item = self.project_flow.takeAt(0)
-            if item is None:
-                break
-            w = item.widget()
-            if w is not None:
-                w.setParent(None)
+        self._clear_flow_widgets(self.project_flow)
 
         for proj in projects:
             if filter_text and filter_text not in proj.name.lower():
@@ -1224,12 +884,12 @@ class MainWindow(QMainWindow):
             versions_count = len(VersionService.list_versions(proj.id))
             card = ProjectCard(proj, versions_count=versions_count, on_open=self._select_project)
             self.project_flow.addWidget(card)
-        self.dashboard_stat_chip.setText(f"{filtered_count}/{total_count} 项目")
+        self.dashboard_stat_chip.setText(f"{filtered_count} / {total_count} Projects")
 
     def _select_project(self, proj: Project) -> None:
         self._current_project = proj
-        self.current_project_label.setText(proj.name)
-        self.project_page_title.setText(proj.name)
+        self.current_project_label.setText(f" / {proj.name}")
+        self._show_project_page()
         self._load_versions_for_current_project()
 
     def _load_versions_for_current_project(self) -> None:
@@ -1258,10 +918,10 @@ class MainWindow(QMainWindow):
                     self.version_tree.addTopLevelItem(item)
                 else:
                     parent_item.addChild(item)
+                    item.setExpanded(True) # Auto expand
                 add_children(v.id, item)
 
         add_children(None, None)
-        self.version_tree.expandAll()
 
     def _load_resources_for_current_version(self) -> None:
         self.resource_list.clear()
@@ -1276,14 +936,17 @@ class MainWindow(QMainWindow):
 
         for v in versions:
             if self._resource_mode == "branch":
-                header_item = QListWidgetItem(f"—— {v.title} ({v.created_at}) ——")
+                header_item = QListWidgetItem(f"🌿 {v.title}")
                 header_item.setFlags(Qt.ItemIsEnabled)
+                header_item.setTextAlignment(Qt.AlignCenter)
+                header_item.setForeground(QColor("#94a3b8"))
                 self.resource_list.addItem(header_item)
             resources = ResourceService.list_resources(v.id)
             for res in resources:
                 if res.kind == "screenshot":
                     continue
-                label = f"[{res.kind}] {res.display_name}"
+                icon = "📄" if res.kind == "file" else "🔗"
+                label = f"{icon}  {res.display_name}"
                 item = QListWidgetItem(label)
                 item.setData(Qt.UserRole, res)
                 self.resource_list.addItem(item)
@@ -1369,8 +1032,6 @@ class MainWindow(QMainWindow):
         if not items:
             self._current_version = None
             self.resource_list.clear()
-            if hasattr(self, "screenshot_flow"):
-                self._clear_flow_widgets(self.screenshot_flow)
             self._refresh_version_details_panel()
             return
         # 使用最后选中的项作为“当前版本”
@@ -1431,6 +1092,8 @@ class MainWindow(QMainWindow):
         self._load_resources_for_current_version()
 
     def _on_resource_activated(self, item) -> None:
+        if not item.data(Qt.UserRole): # Header item
+            return
         res: Resource = item.data(Qt.UserRole)
         if res.kind in ("file", "screenshot"):
             QDesktopServices.openUrl(QUrl(res.uri))
@@ -1462,11 +1125,7 @@ class MainWindow(QMainWindow):
         if module:
             parts.append(f"[{module}]")
         parts.append(v.title)
-        change = meta.get("change_summary")
-        if change:
-            parts.append(f"- {change}")
-        title_part = " ".join(parts)
-        return f"{title_part}  ({v.created_at})"
+        return " ".join(parts)
 
     def _on_version_context_menu(self, pos: QPoint) -> None:
         item = self.version_tree.itemAt(pos)
@@ -1474,25 +1133,25 @@ class MainWindow(QMainWindow):
             return
         ver: Version = item.data(0, Qt.UserRole)
         menu = QMenu(self)
-        act_delete = menu.addAction("删除该版本（仅叶子节点）")
+        act_delete = menu.addAction("🗑️ 删除该版本")
         action = menu.exec_(self.version_tree.mapToGlobal(pos))
         if action == act_delete:
             # 仅允许删除没有子节点的版本
             if item.childCount() > 0:
-                QMessageBox.information(
+                QMessageBox.warning(
                     self,
                     "无法删除",
-                    "该版本存在子版本，只能先删除所有子版本后再删除它。",
+                    "该版本存在子版本，请先删除子版本。",
                 )
                 return
             from app.services.version_service import VersionService
 
             ok = VersionService.delete_version_if_leaf(ver.id)
             if not ok:
-                QMessageBox.information(
+                QMessageBox.warning(
                     self,
                     "无法删除",
-                    "该版本存在子版本，只能先删除所有子版本后再删除它。",
+                    "删除失败，请重试。",
                 )
                 return
             self._load_versions_for_current_project()
@@ -1533,22 +1192,18 @@ class MainWindow(QMainWindow):
         if not self._current_version:
             self.version_title_label.setText("未选择版本")
             self.version_time_label.setText("")
-            self.version_path_label.setText("")
             self.version_notes_edit.setPlainText("")
             self.change_edit.setPlainText("")
             self.module_edit.setText("")
             self.tags_edit.setText("")
             self.timeline_list.clear()
-            if hasattr(self, "screenshot_flow"):
-                self._clear_flow_widgets(self.screenshot_flow)
+            if hasattr(self, "screenshot_list"):
+                self.screenshot_list.clear()
             return
 
         v = self._current_version
         self.version_title_label.setText(v.title)
         self.version_time_label.setText(v.created_at)
-
-        path = self._get_path_to_root(v)
-        self.version_path_label.setText(" / ".join(p.title for p in path))
 
         self.version_notes_edit.setPlainText(v.notes or "")
 
@@ -1561,7 +1216,7 @@ class MainWindow(QMainWindow):
         else:
             self.tags_edit.setText("")
 
-        self._refresh_timeline(path)
+        self._refresh_timeline(self._get_path_to_root(v))
 
     def _refresh_timeline(self, path: list[Version]) -> None:
         """刷新分支时间线列表。"""
@@ -1606,4 +1261,3 @@ class MainWindow(QMainWindow):
             label = self._build_version_tree_label(self._current_version)
             items[-1].setText(0, label)
         self._refresh_version_details_panel()
-
